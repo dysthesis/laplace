@@ -80,6 +80,7 @@ in {
           configured.bibiman
           configured.helix
 
+          unstable.pi-coding-agent
           inputs.oh-my-pi.packages.${hostSystem}.default
         ];
 

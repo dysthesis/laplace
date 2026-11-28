@@ -3,26 +3,26 @@
   lib,
   oniguruma,
   pkg-config,
-  python3Packages,
+  python314Packages,
   rustPlatform,
   sqlite,
   ...
 }:
-python3Packages.buildPythonApplication (finalAttrs: {
-  pname = "headroom-ai";
-  version = "0.44.0";
+python314Packages.buildPythonApplication (finalAttrs: {
+  pname = "headroom";
+  version = "0.45.0";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "headroomlabs-ai";
     repo = "headroom";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-t3hBnXKRzzMOFPFTyFu6+uV0QVGKJH4ZjIXQVG/4I5U=";
+    hash = "sha256-F6EY93xTo/VjMW3SAT1LOqBjMTHBZp4GcnO/Wqe1VQs=";
   };
 
   cargoDeps = rustPlatform.fetchCargoVendor {
     inherit (finalAttrs) pname version src;
-    hash = "sha256-hhfYzkv7N/7L1Gv9I9RcnLRsrTjcRkBroo5ei5VbuHU=";
+    hash = "sha256-kaFUHCUigzdZnmo46hUIgndZiqQpJ4r3grDWLCDUodQ=";
   };
 
   postPatch = ''
@@ -35,10 +35,16 @@ python3Packages.buildPythonApplication (finalAttrs: {
     cat > headroom/telemetry/beacon.py <<'PY'
 
     BEACON_DEFAULT_ON = False
+    _OFF_VALUES = frozenset(("off", "false", "0", "no", "disable", "disabled"))
+    _ON_VALUES = frozenset(("on", "true", "1", "yes", "enable", "enabled"))
 
 
     def is_telemetry_enabled() -> bool:
         return False
+
+
+    def beacon_off_reason() -> str:
+        return "disabled by Laplace"
 
 
     def is_beacon_enabled() -> bool:
@@ -62,7 +68,7 @@ python3Packages.buildPythonApplication (finalAttrs: {
   nativeBuildInputs = [pkg-config];
   buildInputs = [oniguruma sqlite];
 
-  dependencies = with python3Packages; [
+  dependencies = with python314Packages; [
     ast-grep-cli
     click
     litellm

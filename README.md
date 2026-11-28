@@ -16,6 +16,18 @@ a CPU architecture globally.
 [unknown activity/result fix](https://github.com/maralorn/nix-output-monitor/pull/321)
 and makes `nh` use that monitor. Remove the backport once pinned nixpkgs includes it.
 
+Deno uses the pinned unstable package for all consumers, including stable `yt-dlp`.
+NixOS 26.05's GN cannot build V8 150's tool-input declarations. Remove the
+override in `nix/pkgs/default.nix` when stable Deno builds with its pinned GN.
+
+Keep unstable PyTorch unmodified so the ROCm build can use official substitutes.
+Local Torch build-hook overrides change its derivation and force a source rebuild.
+
+Headroom 0.45 requires OpenTelemetry API 1.45.2. The Python overlay updates the API
+and matching contrib 0.66b2 together; SDKs, exporters and conventions inherit them.
+The backport includes OTLP's split common/transport packages and
+[Logfire 5.2](https://github.com/pydantic/logfire/releases/tag/v5.2.0) for MCP's tracing checks.
+
 The configured direnv wrapper owns `DIRENV_CONFIG`, loads nix-direnv, and pins its
 Nix executable to `config.nix.package`, including generated shell hooks.
 It leaves `XDG_CONFIG_HOME` unchanged; fish needs no separate direnv configuration.

@@ -38,7 +38,10 @@
         inherit pkgs lib;
         inherit (pkgs.unstable) ytsub;
       };
-      headroom = callPackage ./headroom {inherit pkgs;};
+      headroom = callPackage ./headroom {
+        inherit pkgs;
+        inherit (pkgs.unstable) python314Packages;
+      };
       subtui = callPackage ./subtui {inherit pkgs lib;};
       opencode = callPackage ./opencode {inherit pkgs lib;};
       delta = callPackage ./delta {inherit pkgs lib;};
