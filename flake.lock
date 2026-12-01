@@ -1198,11 +1198,11 @@
         "treefmt-nix": "treefmt-nix_7"
       },
       "locked": {
-        "lastModified": 1795753711,
-        "narHash": "sha256-gK+sT46KSgoQsw0WCPhDok9+NOMuM3B0zWFOF8PBAJ0=",
+        "lastModified": 1796120414,
+        "narHash": "sha256-hJJOtgSkb1gwWVKM9t3bbX+it4YZ/m4nIwUI8356DhA=",
         "owner": "dysthesis",
         "repo": "retirement",
-        "rev": "95230e9a0ebf44bddcb17a8babe739bd06cce165",
+        "rev": "e920324ace7374fb27a7bda91de368f5dfc7b0c4",
         "type": "github"
       },
       "original": {
