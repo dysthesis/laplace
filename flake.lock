@@ -656,11 +656,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796285989,
-        "narHash": "sha256-SnSgUjBYB9mHN6219KHYFRvQmZb30twapy2GAnJw3vs=",
+        "lastModified": 1796338652,
+        "narHash": "sha256-Sr8u7CJp4xKm8Og58XziubFCt3HIDrN2Kt/i9leLF9w=",
         "owner": "dysthesis",
         "repo": "jormungandr",
-        "rev": "9bcbdbb596c3190197cc3b0822eea583c1cdafd7",
+        "rev": "992b5019c2cfdb7c4feca8a62f40abdcc7615c5f",
         "type": "github"
       },
       "original": {
