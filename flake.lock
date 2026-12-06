@@ -1327,11 +1327,11 @@
         "treefmt-nix": "treefmt-nix_7"
       },
       "locked": {
-        "lastModified": 1796543030,
-        "narHash": "sha256-XC/fYBoRbA2+S98edqN2RcVgEKMUnpiFqTKxMDVcRgw=",
+        "lastModified": 1796546180,
+        "narHash": "sha256-/m5XSOJa+gp3KTSQhXiv5Szs7eDGRyv+F6DHlwfG83Y=",
         "owner": "dysthesis",
         "repo": "retirement",
-        "rev": "81da0a44fc6ae2fd99e8f3f885c7a01207641ebf",
+        "rev": "c60ab4a994f5ca1848a1c2e5ce273f9a5783ed24",
         "type": "github"
       },
       "original": {
