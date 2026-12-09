@@ -4,13 +4,12 @@
   buildGoModule,
   versionCheckHook,
 }: let
-  sources = import ../npins;
-  src = sources.subtui;
+  pin = (import ../npins).subtui {inherit pkgs;};
 in
-  buildGoModule (finalAttrs: rec {
+  buildGoModule (finalAttrs: {
     pname = "subtui";
-    inherit src;
-    inherit (src) version;
+    src = pin.outPath;
+    inherit (pin) version;
 
     vendorHash = "sha256-ZI6K3EupgqPvE1ixd7VpJ9cvND0rwcrvRcPfbdjjK+U=";
 
@@ -19,8 +18,8 @@ in
     ldflags = [
       "-s"
       "-w"
-      "-X main.version=v${finalAttrs.version}"
-      "-X main.commit=${finalAttrs.src.revision}"
+      "-X main.version=${finalAttrs.version}"
+      "-X main.commit=${pin.revision}"
     ];
 
     postInstall = ''

@@ -14,6 +14,9 @@ update FLAKE="":
     git push
   fi
 
+# Manage source pins for wrapped packages.
+mod pins ".just/pins.just"
+
 rebuild:
   nh os switch
 

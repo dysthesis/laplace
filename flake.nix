@@ -178,9 +178,19 @@
       url = "github:dysthesis/iosevka-cadmus";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+
     colmena.url = "github:nix-community/colmena";
+    qmd.url = "github:tobi/qmd";
+
     retirement = {
       url = "github:dysthesis/retirement";
     };
+
+    jormungandr = {
+      url = "github:dysthesis/jormungandr";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
+    spicetify.url = "github:Gerg-L/spicetify-nix";
   };
 }

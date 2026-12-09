@@ -1,17 +1,17 @@
 {
+  lib,
+  pkgs,
   rustPlatform,
-  fetchFromGitHub,
+  sqlite,
   ...
-}:
-rustPlatform.buildRustPackage rec {
-  pname = "bmm";
-  version = "0.3.0";
-  src = fetchFromGitHub {
-    owner = "dhth";
-    repo = "bmm";
-    rev = "v${version}";
-    sha256 = "sha256-sfAUvvZ/LKOXfnA0PB3LRbPHYoA+FJV4frYU+BpC6WI=";
-  };
-  cargoHash = "sha256-+o8bYi4Pe9zwiDBUMllpF+my7gp3iLX0+DntFtN7PoI=";
-  doCheck = false;
-}
+}: let
+  pin = (import ../npins).bmm {inherit pkgs;};
+in
+  rustPlatform.buildRustPackage {
+    pname = "bmm";
+    version = lib.removePrefix "v" pin.version;
+    src = pin.outPath;
+    cargoHash = "sha256-+o8bYi4Pe9zwiDBUMllpF+my7gp3iLX0+DntFtN7PoI=";
+    buildInputs = [sqlite];
+    doCheck = false;
+  }

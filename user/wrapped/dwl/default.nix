@@ -66,20 +66,6 @@
           argv = [termExe "--app-id=${terminal.appId}.btop" "--title=Btop" "-e" "btop"];
         }
         {
-          name = "musicscratch";
-          key = "m";
-          keysym = "XKB_KEY_m";
-          id = "${terminal.appId}.music";
-          isterm = true;
-          argv = [
-            termExe
-            "--app-id=${terminal.appId}.music"
-            "--title=Music"
-            "-e"
-            "subtui"
-          ];
-        }
-        {
           name = "notescratch";
           key = "n";
           keysym = "XKB_KEY_n";
@@ -142,6 +128,14 @@
           keysym = "XKB_KEY_s";
           id = "signal";
           argv = ["signal-desktop"];
+        }
+        {
+          name = "musicscratch";
+          key = "m";
+          keysym = "XKB_KEY_m";
+          # Spotify runs under XWayland; dwl matches its WM_CLASS class.
+          id = "Spotify";
+          argv = ["${lib.getExe pkgs.configured.spicetify}"];
         }
       ];
       extraKeybinds = let

@@ -1,153 +1,150 @@
 {
-  fetchFromGitHub,
   lib,
   oniguruma,
+  pkgs,
   pkg-config,
   python314Packages,
   rustPlatform,
   sqlite,
   ...
-}:
-python314Packages.buildPythonApplication (finalAttrs: {
-  pname = "headroom";
-  version = "0.45.0";
-  pyproject = true;
+}: let
+  pin = (import ../npins).headroom {inherit pkgs;};
+in
+  python314Packages.buildPythonApplication (finalAttrs: {
+    pname = "headroom";
+    version = lib.removePrefix "v" pin.version;
+    pyproject = true;
 
-  src = fetchFromGitHub {
-    owner = "headroomlabs-ai";
-    repo = "headroom";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-F6EY93xTo/VjMW3SAT1LOqBjMTHBZp4GcnO/Wqe1VQs=";
-  };
+    src = pin.outPath;
 
-  cargoDeps = rustPlatform.fetchCargoVendor {
-    inherit (finalAttrs) pname version src;
-    hash = "sha256-kaFUHCUigzdZnmo46hUIgndZiqQpJ4r3grDWLCDUodQ=";
-  };
+    cargoDeps = rustPlatform.fetchCargoVendor {
+      inherit (finalAttrs) pname version src;
+      hash = "sha256-kaFUHCUigzdZnmo46hUIgndZiqQpJ4r3grDWLCDUodQ=";
+    };
 
-  postPatch = ''
-    substituteInPlace headroom/ccr/mcp_server.py \
-      --replace-fail \
-        "return HeadroomMCPServer(proxy_url=proxy_url)" \
-        'return HeadroomMCPServer(proxy_url=proxy_url, check_proxy=os.environ.get("HEADROOM_MCP_CHECK_PROXY", "1").lower() not in ("0", "false", "off"))'
+    postPatch = ''
+      substituteInPlace headroom/ccr/mcp_server.py \
+        --replace-fail \
+          "return HeadroomMCPServer(proxy_url=proxy_url)" \
+          'return HeadroomMCPServer(proxy_url=proxy_url, check_proxy=os.environ.get("HEADROOM_MCP_CHECK_PROXY", "1").lower() not in ("0", "false", "off"))'
 
-    # Disable the external beacon and local telemetry in the source so environment variables cannot enable them.
-    cat > headroom/telemetry/beacon.py <<'PY'
+      # Disable the external beacon and local telemetry in the source so environment variables cannot enable them.
+      cat > headroom/telemetry/beacon.py <<'PY'
 
-    BEACON_DEFAULT_ON = False
-    _OFF_VALUES = frozenset(("off", "false", "0", "no", "disable", "disabled"))
-    _ON_VALUES = frozenset(("on", "true", "1", "yes", "enable", "enabled"))
+      BEACON_DEFAULT_ON = False
+      _OFF_VALUES = frozenset(("off", "false", "0", "no", "disable", "disabled"))
+      _ON_VALUES = frozenset(("on", "true", "1", "yes", "enable", "enabled"))
 
 
-    def is_telemetry_enabled() -> bool:
-        return False
+      def is_telemetry_enabled() -> bool:
+          return False
 
 
-    def beacon_off_reason() -> str:
-        return "disabled by Laplace"
+      def beacon_off_reason() -> str:
+          return "disabled by Laplace"
 
 
-    def is_beacon_enabled() -> bool:
-        return False
+      def is_beacon_enabled() -> bool:
+          return False
 
 
-    def is_telemetry_warn_enabled() -> bool:
-        return False
+      def is_telemetry_warn_enabled() -> bool:
+          return False
 
 
-    def format_telemetry_notice(*, prefix: str = "") -> str:
-        return ""
-    PY
-  '';
+      def format_telemetry_notice(*, prefix: str = "") -> str:
+          return ""
+      PY
+    '';
 
-  build-system = with rustPlatform; [
-    cargoSetupHook
-    maturinBuildHook
-  ];
+    build-system = with rustPlatform; [
+      cargoSetupHook
+      maturinBuildHook
+    ];
 
-  nativeBuildInputs = [pkg-config];
-  buildInputs = [oniguruma sqlite];
+    nativeBuildInputs = [pkg-config];
+    buildInputs = [oniguruma sqlite];
 
-  dependencies = with python314Packages; [
-    ast-grep-cli
-    click
-    litellm
-    opentelemetry-api
-    pydantic
-    pyyaml
-    rich
-    tiktoken
-    tomlkit
+    dependencies = with python314Packages; [
+      ast-grep-cli
+      click
+      litellm
+      opentelemetry-api
+      pydantic
+      pyyaml
+      rich
+      tiktoken
+      tomlkit
 
-    truststore
+      truststore
 
-    # These dependencies provide headroom-ai[proxy].
-    fastapi
-    h2
-    httpx
-    magika
-    mcp
-    onnxruntime
-    openai
-    orjson
-    sqlite-vec
-    starlette
-    transformers
-    uvicorn
-    watchdog
-    websockets
-    zstandard
-  ];
+      # These dependencies provide headroom-ai[proxy].
+      fastapi
+      h2
+      httpx
+      magika
+      mcp
+      onnxruntime
+      openai
+      orjson
+      sqlite-vec
+      starlette
+      transformers
+      uvicorn
+      watchdog
+      websockets
+      zstandard
+    ];
 
-  makeWrapperArgs = [
-    "--set"
-    "HEADROOM_TELEMETRY"
-    "off"
+    makeWrapperArgs = [
+      "--set"
+      "HEADROOM_TELEMETRY"
+      "off"
 
-    "--set"
-    "HEADROOM_BEACON"
-    "off"
+      "--set"
+      "HEADROOM_BEACON"
+      "off"
 
-    "--set"
-    "HEADROOM_OTEL_METRICS_ENABLED"
-    "0"
+      "--set"
+      "HEADROOM_OTEL_METRICS_ENABLED"
+      "0"
 
-    "--set"
-    "HEADROOM_LANGFUSE_ENABLED"
-    "0"
+      "--set"
+      "HEADROOM_LANGFUSE_ENABLED"
+      "0"
 
-    "--set"
-    "DO_NOT_TRACK"
-    "1"
+      "--set"
+      "DO_NOT_TRACK"
+      "1"
 
-    # Malloc tuning restarts the bare Python interpreter, which cannot use the wrapped Nix environment.
-    "--set"
-    "HEADROOM_MALLOC_TUNING"
-    "0"
-  ];
+      # Malloc tuning restarts the bare Python interpreter, which cannot use the wrapped Nix environment.
+      "--set"
+      "HEADROOM_MALLOC_TUNING"
+      "0"
+    ];
 
-  pythonImportsCheck = [
-    "headroom"
-    "headroom._core"
-    "fastapi"
-    "httpx"
-    "magika"
-    "mcp"
-    "onnxruntime"
-    "openai"
-    "orjson"
-    "transformers"
-    "uvicorn"
-    "watchdog"
-    "websockets"
-    "zstandard"
-    "truststore"
-  ];
+    pythonImportsCheck = [
+      "headroom"
+      "headroom._core"
+      "fastapi"
+      "httpx"
+      "magika"
+      "mcp"
+      "onnxruntime"
+      "openai"
+      "orjson"
+      "transformers"
+      "uvicorn"
+      "watchdog"
+      "websockets"
+      "zstandard"
+      "truststore"
+    ];
 
-  meta = {
-    description = "Local context compression tools for LLM applications";
-    homepage = "https://github.com/headroomlabs-ai/headroom";
-    license = lib.licenses.asl20;
-    mainProgram = "headroom";
-  };
-})
+    meta = {
+      description = "Local context compression tools for LLM applications";
+      homepage = "https://github.com/headroomlabs-ai/headroom";
+      license = lib.licenses.asl20;
+      mainProgram = "headroom";
+    };
+  })

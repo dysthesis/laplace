@@ -163,6 +163,7 @@ in {
         minecraft.users = [
           "tom"
           "olivia"
+          "josh"
           "franklin"
           "cameron"
           "ash"

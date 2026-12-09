@@ -44,6 +44,9 @@
       };
       subtui = callPackage ./subtui {inherit pkgs lib;};
       opencode = callPackage ./opencode {inherit pkgs lib;};
+      open-code-review = callPackage ./open-code-review {
+        pkgs = pkgs.unstable;
+      };
       delta = callPackage ./delta {inherit pkgs lib;};
       gh-dash = callPackage ./gh-dash {inherit pkgs lib delta;};
       direnv = callPackage ./direnv {
@@ -170,6 +173,16 @@
             ;
         }
       );
+      # Spotify's bundled CEF aborts with the system allocator preloaded.
+      spicetify =
+        (callPackage ./spicetify {
+          inherit
+            lib
+            pkgs
+            inputs
+            config
+            ;
+        }).config.env;
     };
   };
 in {

@@ -12,6 +12,7 @@ in {
     environment.sessionVariables =
       {
         GH_TELEMETRY = "false";
+		DISABLE_TELEMETRY = "1";
         DO_NOT_TRACK = "true";
         # Servers use Vim to exclude the desktop Neovim closure.
         EDITOR = lib.getExe (

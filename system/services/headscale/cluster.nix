@@ -131,7 +131,8 @@ in {
   in
     lib.mkMerge [
       (lib.optionalAttrs (hostName == instance.host) {
-        services.headscale.package = inputs.headscale.packages.${pkgs.stdenv.hostPlatform.system}.default;
+        # Only WG-only deployments need the fork.
+        services.headscale.package = lib.mkIf settings.wgOnly.enable inputs.headscale.packages.${pkgs.stdenv.hostPlatform.system}.default;
         sops.secrets = lib.optionalAttrs settings.wgOnly.enable (lib.genAttrs secrets (_: {sopsFile = settings.sopsFile;}));
         laplace.services.headscale = {
           enable = true;

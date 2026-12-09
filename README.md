@@ -37,6 +37,28 @@ Garbage collection intentionally retains the daily `--delete-older-than 7d`
 policy, including old profile generations. Nixd's background collector is disabled
 in `/etc/determinate/config.json` so only one collector is scheduled.
 
+### Wrapper source pins
+
+Use `user/wrapped/npins/` for upstream source trees that wrappers update
+independently of nixpkgs. Flake inputs stay in `flake.lock`. Keep one-off
+assets and compatibility pins next to the derivations that explain them.
+
+Run these commands from the dev shell (`nix develop`):
+
+```sh
+just pins                 # List pins
+just pins preview bmm     # Omit the name to preview all updates
+just pins update bmm       # Write one update to sources.json
+just pins verify bmm      # Check the pinned source hash
+nix build --no-link .#nixosConfigurations.deimos.pkgs.configured.bmm
+```
+
+Review the diff in `user/wrapped/npins/sources.json` before committing. A
+source update can also require a new `cargoHash` or `vendorHash`, or changes
+to local patches. To add a GitHub release pin at a known tag, use
+`just pins run add github OWNER REPO --at TAG`. If the repository name differs
+from the wrapper name, add `--name WRAPPER`.
+
 ## Design
 
 ### Base memory policy

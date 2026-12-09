@@ -1,22 +1,18 @@
 {
   stdenvNoCC,
-  fetchFromGitHub,
+  pkgs,
   python3,
   python3Packages,
   hyprcursor,
 }: let
+  pin = (import ../npins).bibata-hyprcursor {inherit pkgs;};
   themeName = "Bibata-Modern-Classic-Hyprcursor";
 in
   stdenvNoCC.mkDerivation (final: {
     pname = "bibata-hyprcursor";
-    version = "v2.0.7";
+    version = pin.version;
 
-    src = fetchFromGitHub {
-      owner = "ful1e5";
-      repo = "Bibata_Cursor";
-      rev = final.version;
-      hash = "sha256-kIKidw1vditpuxO1gVuZeUPdWBzkiksO/q2R/+DUdEc=";
-    };
+    src = pin.outPath;
 
     nativeBuildInputs = [
       python3

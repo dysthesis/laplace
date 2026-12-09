@@ -54,9 +54,10 @@ compares names, IPv4/IPv6 addresses and tags. An explicit SSH target can still b
 passed. Drift is emitted as structured records; the command reports but never
 repairs live enrollment or removes labels.
 
-Headscale owns WG-only peer reconciliation, but these peers bypass normal ACLs
-and use explicit stored connections. Omitted peers are not automatically deleted;
-disabling Headscale/reconciliation is not revocation or database cleanup.
+Bifrost uses stock Headscale. Its former Mullvad WireGuard-only peers and
+connections were removed from the live database after backup. Disabling
+reconciliation alone does not remove stored peers, and stock Headscale
+rejects databases that still contain the fork-specific tables.
 
 For disable, full-fleet build/deployment, secret preparation and state transfer,
 use the [cluster operator guide](cluster.md). No live membership, external DNS,

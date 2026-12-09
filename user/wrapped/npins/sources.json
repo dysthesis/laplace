@@ -1,11 +1,68 @@
 {
   "pins": {
-    "nixpkgs": {
-      "type": "Channel",
-      "name": "nixpkgs-unstable",
-      "artifact": "nixexprs.tar.xz",
-      "url": "https://releases.nixos.org/nixpkgs/nixpkgs-26.11pre1069909.da39501c8d0a/nixexprs.tar.xz",
-      "hash": "sha256-QIrzQVJg274RbHiJL6nSupKPiJPrUYRsB7eGqfRX2c0="
+    "bibata-hyprcursor": {
+      "type": "GitRelease",
+      "repository": {
+        "type": "GitHub",
+        "owner": "ful1e5",
+        "repo": "Bibata_Cursor"
+      },
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
+      "submodules": false,
+      "version": "v2.0.7",
+      "revision": "35ccfe209a808e40d6c2ca60a46cbe4faf68b690",
+      "url": "https://api.github.com/repos/ful1e5/Bibata_Cursor/tarball/refs/tags/v2.0.7",
+      "hash": "sha256-kIKidw1vditpuxO1gVuZeUPdWBzkiksO/q2R/+DUdEc="
+    },
+    "bmm": {
+      "type": "GitRelease",
+      "repository": {
+        "type": "GitHub",
+        "owner": "dhth",
+        "repo": "bmm"
+      },
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
+      "submodules": false,
+      "version": "v0.3.0",
+      "revision": "cb776c58c847ba0a08d773f2b1daa3bdebdf40c2",
+      "url": "https://api.github.com/repos/dhth/bmm/tarball/refs/tags/v0.3.0",
+      "hash": "sha256-sfAUvvZ/LKOXfnA0PB3LRbPHYoA+FJV4frYU+BpC6WI="
+    },
+    "headroom": {
+      "type": "GitRelease",
+      "repository": {
+        "type": "GitHub",
+        "owner": "headroomlabs-ai",
+        "repo": "headroom"
+      },
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
+      "submodules": false,
+      "version": "v0.45.0",
+      "revision": "ce0460cfa8598dc939243dbc7aec4b2d35f4e44a",
+      "url": "https://api.github.com/repos/headroomlabs-ai/headroom/tarball/refs/tags/v0.45.0",
+      "hash": "sha256-F6EY93xTo/VjMW3SAT1LOqBjMTHBZp4GcnO/Wqe1VQs="
+    },
+    "open-code-review": {
+      "type": "GitRelease",
+      "repository": {
+        "type": "GitHub",
+        "owner": "alibaba",
+        "repo": "open-code-review"
+      },
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
+      "submodules": false,
+      "version": "v1.14.4",
+      "revision": "f73addb621d6e64da9ee852c2499bcd82eaa2214",
+      "url": "https://api.github.com/repos/alibaba/open-code-review/tarball/refs/tags/v1.14.4",
+      "hash": "sha256-8Se1l4LO8V3Q0qj6UwiuHyT+vK48Zc9EV6gg6fkTGJg="
     },
     "subtui": {
       "type": "GitRelease",

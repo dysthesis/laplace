@@ -7,6 +7,7 @@
 }: let
   inherit (lib) mkIf;
   inherit (builtins) elem filter hasAttr;
+  defaultPkg = from: inputs."${from}".packages.${hostSystem}.default;
   cfg = elem "demiurge" config.laplace.users;
   ifExists = groups: filter (group: hasAttr group config.users.groups) groups;
   isDesktop = elem "desktop" config.laplace.profiles;
@@ -67,7 +68,7 @@ in {
         basePackages = with pkgs; [
           rsync
           gnupg
-          inputs.poincare.packages.${hostSystem}.default
+          (defaultPkg "poincare")
 
           age
           sops
@@ -78,10 +79,16 @@ in {
           unstable.tealdeer
           unstable.gh
           configured.bibiman
-          configured.helix
+          configured.helix # backup editor
 
+          # clankers
+          unstable.nodejs
           unstable.pi-coding-agent
-          inputs.oh-my-pi.packages.${hostSystem}.default
+          unstable.claude-code
+          unstable.rtk
+
+          (defaultPkg "qmd")
+          (defaultPkg "jormungandr")
         ];
 
         dev = with pkgs; [
@@ -89,6 +96,7 @@ in {
           configured.direnv
           configured.jujutsu
           configured.headroom
+          configured.open-code-review
           configured.jjui
           configured.tmux
           unstable.texliveFull
@@ -140,6 +148,7 @@ in {
           mpv
           neomutt
           vesktop
+		  spicetify
           zen
         ];
 
