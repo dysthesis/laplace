@@ -55,7 +55,7 @@
   rejected = host: !(builtins.tryEval (builtins.deepSeq host.config.laplace.desktop true)).success;
   managedUnits = host:
     lib.filter
-    (name: builtins.elem name ["niri-idle" "niri-swallow" "noctalia" "vicinae" "polkit-gnome" "swaybg" "waybar" "i3bar-river" "dunst"])
+    (name: builtins.elem name ["niri-idle" "niri-lock" "niri-swallow" "noctalia" "vicinae" "polkit-gnome" "swaybg" "waybar" "i3bar-river" "dunst"])
     (builtins.attrNames host.config.systemd.user.services);
   noNiri = host:
     !host.config.programs.niri.enable
@@ -145,13 +145,21 @@ in {
     assert empty.config.xdg.portal.config.common == nixosConfigurations.phobos.config.xdg.portal.config.common;
     assert noNiri sway && managedUnits sway == [];
     assert sway.config.laplace.wm.protocol == "wayland" && !sway.config.programs.sway.enable;
-    assert managedUnits standalone == ["dunst" "niri-idle" "niri-swallow" "polkit-gnome" "swaybg" "waybar"];
-    assert managedUnits deimos == ["dunst" "i3bar-river" "niri-idle" "niri-swallow" "polkit-gnome" "swaybg"];
+    assert managedUnits standalone == ["dunst" "niri-idle" "niri-lock" "niri-swallow" "polkit-gnome" "swaybg" "waybar"];
+    assert managedUnits deimos == ["dunst" "i3bar-river" "niri-idle" "niri-lock" "niri-swallow" "polkit-gnome" "swaybg"];
     assert deimos.config.laplace.desktop.launcher.name == "fuzzel";
     assert deimos.config.systemd.user.services.i3bar-river.partOf == ["graphical-session.target"];
     assert deimos.config.systemd.user.services.i3bar-river.after == ["niri.service" "dunst.service"];
+    assert deimos.config.systemd.user.services.i3bar-river.serviceConfig.Restart == "on-failure";
+    assert deimos.config.systemd.user.services.i3bar-river.unitConfig.StartLimitBurst == 5;
     assert deimos.config.systemd.user.services.dunst.serviceConfig.BusName == "org.freedesktop.Notifications";
     assert deimos.config.systemd.user.services.niri-idle.partOf == ["graphical-session.target"];
+    assert deimos.config.systemd.user.services.niri-idle.serviceConfig.Restart == "always";
+    assert lib.hasInfix ''"-C" "/dev/null"'' deimos.config.systemd.user.services.niri-idle.serviceConfig.ExecStart;
+    assert deimos.config.systemd.user.services.niri-lock.serviceConfig.Type == "notify";
+    assert deimos.config.systemd.user.services.niri-lock.wantedBy == [];
+    assert !deimos.config.systemd.user.services.niri-lock.restartIfChanged;
+    assert deimos.config.systemd.user.services.niri-lock.partOf == ["graphical-session.target"];
     assert deimos.config.security.pam.services ? swaylock;
     assert managedUnits externalBar == ["niri-swallow" "noctalia" "polkit-gnome" "vicinae" "waybar"];
     assert externalBar.config.systemd.user.services.vicinae.serviceConfig.KillMode == "process";

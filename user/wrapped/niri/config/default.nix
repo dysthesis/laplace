@@ -6,6 +6,7 @@
   launcher,
   integrated,
   shellCommand,
+  lockCommand,
   ...
 }: let
   model = import ./model.nix {inherit lib;};
@@ -25,7 +26,7 @@
         xwaylandSatellite = lib.getExe pkgs.xwayland-satellite;
       }
       // lib.optionalAttrs (!integrated) {
-        swaylock = [(lib.getExe pkgs.configured.swaylock)];
+        sessionLock = lockCommand;
         dunstctl = [(lib.getExe' pkgs.dunst "dunstctl")];
         playerctl = [(lib.getExe pkgs.playerctl)];
       }

@@ -25,6 +25,7 @@
     import ../../user/wrapped/niri/config {
       inherit lib pkgs terminal integrated;
       launcher = launcher integrated;
+      lockCommand = [(lib.getExe' pkgs.systemd "systemctl") "--user" "start" "niri-lock.service"];
       shellCommand =
         if integrated
         then [(lib.getExe pkgs.noctalia)]
@@ -75,7 +76,7 @@
       deps =
         context.deps
         // {
-          swaylock = ["/swaylock"];
+          sessionLock = ["/systemctl" "--user" "start" "niri-lock.service"];
           dunstctl = ["/dunstctl"];
           playerctl = ["/playerctl"];
         };
@@ -132,7 +133,7 @@ in
   assert bindCommand "Mod+Space" == boundaryCommand;
   assert bindCommand "Mod+V" == clipboardCommand;
   assert standaloneCommand "Mod+Space" == boundaryCommand;
-  assert standaloneCommand "Mod+Ctrl+L" == ["/swaylock"];
+  assert standaloneCommand "Mod+Ctrl+L" == ["/systemctl" "--user" "start" "niri-lock.service"];
   assert standaloneCommand "Mod+N" == ["/dunstctl" "history-pop"];
   assert standaloneCommand "Mod+Shift+N" == ["/dunstctl" "set-paused" "toggle"];
   assert (builtins.head (binding standaloneModel "Mod+Shift+E").actions).name == "quit";

@@ -6,7 +6,7 @@
 }: let
   palette = import ../../../system/display/servers/wayland/desktop/palette.nix;
   bar = pkgs.i3bar-river.overrideAttrs (old: {
-    patches = (old.patches or []) ++ [./niri-workspaces.patch];
+    patches = (old.patches or []) ++ [./niri-workspaces.patch ./session-recovery.patch];
   });
 
   # Launch applications through the compositor so they survive a bar restart.
@@ -44,7 +44,10 @@
         block = "net";
         interval = 5;
         format = " $icon ";
-        format_alt = " $icon {$ssid |}{$ip |}";
+        format_alt = {
+          full = " $icon {$ssid |}{$ip |}";
+          short = " $icon ";
+        };
         inactive_format = " $icon Down ";
         missing_format = " Offline ";
       }

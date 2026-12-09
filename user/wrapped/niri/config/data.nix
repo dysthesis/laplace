@@ -89,6 +89,14 @@
       ];
       backgroundEffect.blur = true;
     }
+	{
+      matches = [{appId = "zen";}];
+	  opacity = 0.85;
+      backgroundEffect = {
+        blur = true;
+        xray = false;
+      };
+    }
     {
       matches = [{namespace = "^vicinae$";}];
       backgroundEffect = {

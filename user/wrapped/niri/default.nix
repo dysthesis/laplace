@@ -6,12 +6,13 @@
   launcher,
   integrated,
   shellCommand,
+  lockCommand,
   niri ? pkgs.niri,
   ...
 }: let
   inherit (lib.laplace.pkgs) mkWrapper;
   configPath = import ./config {
-    inherit pkgs lib config terminal launcher integrated shellCommand;
+    inherit pkgs lib config terminal launcher integrated shellCommand lockCommand;
   };
 in
   (mkWrapper pkgs niri {

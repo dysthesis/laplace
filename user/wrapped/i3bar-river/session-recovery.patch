@@ -1,0 +1,649 @@
+diff --git a/src/bar.rs b/src/bar.rs
+index f37e8e0..6197f85 100644
+--- a/src/bar.rs
++++ b/src/bar.rs
+@@ -549,12 +549,14 @@ pub fn compute_tag_label(label: &str, config: &Config) -> ComputedText {
+ fn layer_surface_cb(ctx: EventCtx<State, ZwlrLayerSurfaceV1>) {
+     match ctx.event {
+         zwlr_layer_surface_v1::Event::Configure(args) => {
+-            let bar = ctx
++            let Some(bar) = ctx
+                 .state
+                 .bars
+                 .iter_mut()
+                 .find(|bar| bar.layer_surface == ctx.proxy)
+-                .unwrap();
++            else {
++                return;
++            };
+             if bar.hidden {
+                 return;
+             }
+@@ -565,13 +567,14 @@ fn layer_surface_cb(ctx: EventCtx<State, ZwlrLayerSurfaceV1>) {
+             bar.frame(ctx.conn, &mut ctx.state.shared_state);
+         }
+         zwlr_layer_surface_v1::Event::Closed => {
+-            let bar_index = ctx
++            if let Some(bar_index) = ctx
+                 .state
+                 .bars
+                 .iter()
+                 .position(|bar| bar.layer_surface == ctx.proxy)
+-                .unwrap();
+-            ctx.state.drop_bar(ctx.conn, bar_index);
++            {
++                ctx.state.drop_bar(ctx.conn, bar_index);
++            }
+         }
+         _ => (),
+     }
+@@ -581,12 +584,14 @@ fn fractional_scale_cb(ctx: EventCtx<State, WpFractionalScaleV1>) {
+     let wp_fractional_scale_v1::Event::PreferredScale(scale120) = ctx.event else {
+         return;
+     };
+-    let bar = ctx
++    let Some(bar) = ctx
+         .state
+         .bars
+         .iter_mut()
+         .find(|b| b.fractional_scale == Some(ctx.proxy))
+-        .unwrap();
++    else {
++        return;
++    };
+     if bar.scale120 != Some(scale120) {
+         bar.scale120 = Some(scale120);
+         bar.frame(ctx.conn, &mut ctx.state.shared_state);
+diff --git a/src/i3bar_protocol.rs b/src/i3bar_protocol.rs
+index d7d3f3e..e7af77f 100644
+--- a/src/i3bar_protocol.rs
++++ b/src/i3bar_protocol.rs
+@@ -104,6 +104,7 @@ impl Protocol {
+                     ErrorKind::Other,
+                     format!("Protocol version {} is not supported", header.version),
+                 )),
++                Ok((None, _)) if !bytes.contains(&b'\n') => Ok(bytes),
+                 _ => {
+                     *self = Self::PlainText { pending_line: None };
+                     self.process_new_bytes(bytes)
+@@ -215,3 +216,32 @@ impl<'de> Deserialize<'de> for MinWidth {
+         deserializer.deserialize_any(MinWidthVisitor)
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn detects_json_click_header_across_any_split() {
++        let stream = b"{\"version\":1,\"click_events\":true}\n[\n[{\"full_text\":\"Apps\"}],\n";
++        for split in 0..=stream.len() {
++            let mut protocol = Protocol::Unknown;
++            let mut input = stream[..split].to_vec();
++            let remainder = protocol.process_new_bytes(&input).unwrap().to_vec();
++            input = remainder;
++            input.extend_from_slice(&stream[split..]);
++            protocol.process_new_bytes(&input).unwrap();
++            assert!(protocol.supports_clicks(), "split at {split}");
++            assert_eq!(protocol.get_blocks().unwrap()[0].full_text, "Apps");
++        }
++    }
++
++    #[test]
++    fn incomplete_json_like_line_can_still_be_plain_text() {
++        let mut protocol = Protocol::Unknown;
++        assert_eq!(protocol.process_new_bytes(b"{").unwrap(), b"{");
++        protocol.process_new_bytes(b"{ just text\n").unwrap();
++        assert!(!protocol.supports_clicks());
++        assert_eq!(protocol.get_blocks().unwrap()[0].full_text, "{ just text");
++    }
++}
+diff --git a/src/main.rs b/src/main.rs
+index 076d17b..353b692 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -45,7 +45,7 @@ fn main() -> anyhow::Result<()> {
+
+     let (mut conn, globals) = Connection::connect_and_collect_globals()?;
+     let mut el = EventLoop::new();
+-    let mut state = State::new(&mut conn, &globals, &mut el, args.config.as_deref());
++    let mut state = State::new(&mut conn, &globals, &mut el, args.config.as_deref())?;
+     conn.flush(IoMode::Blocking)?;
+
+     el.add_on_idle(|ctx| {
+@@ -87,18 +87,8 @@ fn main() -> anyhow::Result<()> {
+                     ctx.state.set_blocks(ctx.conn, blocks);
+                     Ok(event_loop::Action::Keep)
+                 }
+-                Err(e) => {
+-                    let _ = ctx
+-                        .state
+-                        .shared_state
+-                        .status_cmd
+-                        .take()
+-                        .unwrap()
+-                        .child
+-                        .kill();
+-                    ctx.state.set_error(ctx.conn, "status", e);
+-                    Ok(event_loop::Action::Unregister)
+-                }
++                // Exit so the session service can start a fresh bar and status command.
++                Err(e) => bail!("status command failed: {e:#}"),
+             }
+         });
+     }
+diff --git a/src/output.rs b/src/output.rs
+index d243d52..6b87ee5 100644
+--- a/src/output.rs
++++ b/src/output.rs
+@@ -39,12 +39,14 @@ impl Output {
+ fn wl_output_cb(ctx: EventCtx<State, WlOutput>) {
+     match ctx.event {
+         wl_output::Event::Name(name) => {
+-            let i = ctx
++            let Some(i) = ctx
+                 .state
+                 .pending_outputs
+                 .iter()
+                 .position(|o| o.wl == ctx.proxy)
+-                .unwrap();
++            else {
++                return;
++            };
+             let output = ctx.state.pending_outputs.swap_remove(i);
+             let name = String::from_utf8(name.into_bytes()).expect("invalid output name");
+             let output = Output {
+diff --git a/src/state.rs b/src/state.rs
+index 72bf3f0..207da34 100644
+--- a/src/state.rs
++++ b/src/state.rs
+@@ -50,7 +50,7 @@ struct Pointer {
+     x: f64,
+     y: f64,
+     pending_button: Option<PointerBtn>,
+-    pending_scroll: f64,
++    scroll: Scroll,
+     scroll_frame: ScrollFrame,
+ }
+
+@@ -60,31 +60,27 @@ impl State {
+         globals: &Globals,
+         event_loop: &mut EventLoop,
+         config_path: Option<&Path>,
+-    ) -> Self {
+-        let mut error = Ok(());
+-
+-        let config = Config::new(config_path)
+-            .map_err(|e| error = Err(e))
+-            .unwrap_or_default();
+-
+-        let status_cmd = config
+-            .command
+-            .as_ref()
+-            .and_then(|cmd| StatusCmd::new(cmd).map_err(|e| error = Err(e)).ok());
++    ) -> anyhow::Result<Self> {
++        let config = Config::new(config_path)?;
++        let status_cmd = config.command.as_deref().map(StatusCmd::new).transpose()?;
+
+         conn.add_registry_cb(wl_registry_cb);
+         let wl_compositor = globals.bind(conn, 4..=5).unwrap();
+
+         let cursor_theme = CursorTheme::new(conn, globals, wl_compositor);
+-        let default_cursor = cursor_theme
+-            .get_image(CursorShape::Default)
+-            .map_err(|e| error = Err(e.into()))
+-            .ok();
++        let default_cursor = match cursor_theme.get_image(CursorShape::Default) {
++            Ok(image) => Some(image),
++            Err(err) => {
++                // A missing cursor image must not disable the status bar.
++                eprintln!("cursor: {err}");
++                None
++            }
++        };
+
+-        let wm_info_provider = wm_info_provider::bind(conn, globals, &config.wm);
++        let wm_info_provider = wm_info_provider::bind(conn, globals, &config.wm)?;
+         wm_info_provider.register(event_loop);
+
+-        let mut this = Self {
++        Ok(Self {
+             wl_compositor,
+             layer_shell: globals.bind(conn, 1..=4).unwrap(),
+             viewporter: globals.bind(conn, 1..=1).unwrap(),
+@@ -113,13 +109,7 @@ impl State {
+
+             cursor_theme,
+             default_cursor,
+-        };
+-
+-        if let Err(e) = error {
+-            this.set_error(conn, "init", e.to_string());
+-        }
+-
+-        this
++        })
+     }
+
+     pub fn set_blocks(&mut self, conn: &mut Connection<Self>, blocks: Vec<Block>) {
+@@ -157,6 +147,7 @@ impl State {
+
+     pub fn register_output(&mut self, conn: &mut Connection<Self>, output: Output) {
+         if !self.shared_state.config.output_enabled(&output.name) {
++            output.destroy(conn);
+             return;
+         }
+
+@@ -175,6 +166,11 @@ impl State {
+
+     pub fn drop_bar(&mut self, conn: &mut Connection<Self>, bar_index: usize) {
+         let bar = self.bars.swap_remove(bar_index);
++        for pointer in &mut self.pointers {
++            if pointer.current_surface == Some(bar.surface) {
++                pointer.leave_surface();
++            }
++        }
+         self.shared_state
+             .wm_info_provider
+             .output_removed(conn, &bar.output);
+@@ -250,7 +246,7 @@ impl SeatHandler for State {
+             x: 0.0,
+             y: 0.0,
+             pending_button: None,
+-            pending_scroll: 0.0,
++            scroll: Scroll::default(),
+             scroll_frame: ScrollFrame::default(),
+         });
+     }
+@@ -277,6 +273,12 @@ fn wl_registry_cb(conn: &mut Connection<State>, state: &mut State, event: &wl_re
+                 .position(|bar| bar.output.reg_name == *name)
+             {
+                 state.drop_bar(conn, bar_index);
++            } else if let Some(index) = state
++                .pending_outputs
++                .iter()
++                .position(|o| o.reg_name == *name)
++            {
++                state.pending_outputs.swap_remove(index).wl.release(conn);
+             }
+         }
+         _ => (),
+@@ -284,12 +286,14 @@ fn wl_registry_cb(conn: &mut Connection<State>, state: &mut State, event: &wl_re
+ }
+
+ fn wl_pointer_cb(ctx: EventCtx<State, WlPointer>) {
+-    let pointer = ctx
++    let Some(pointer) = ctx
+         .state
+         .pointers
+         .iter_mut()
+         .find(|p| p.pointer == ctx.proxy)
+-        .unwrap();
++    else {
++        return;
++    };
+
+     use wl_pointer::Event;
+     match ctx.event {
+@@ -297,12 +301,10 @@ fn wl_pointer_cb(ctx: EventCtx<State, WlPointer>) {
+             let btn = pointer.pending_button.take();
+             let scroll = pointer.scroll_frame.finalize();
+             if let Some(surface) = pointer.current_surface {
+-                let bar = ctx
+-                    .state
+-                    .bars
+-                    .iter_mut()
+-                    .find(|bar| bar.surface == surface)
+-                    .unwrap();
++                let Some(bar) = ctx.state.bars.iter_mut().find(|bar| bar.surface == surface) else {
++                    pointer.leave_surface();
++                    return;
++                };
+
+                 if let Some(btn) = btn {
+                     bar.click(
+@@ -316,25 +318,8 @@ fn wl_pointer_cb(ctx: EventCtx<State, WlPointer>) {
+                     .unwrap();
+                 }
+
+-                if scroll.is_finger && ctx.state.shared_state.config.invert_touchpad_scrolling {
+-                    pointer.pending_scroll -= scroll.absolute;
+-                } else {
+-                    pointer.pending_scroll += scroll.absolute;
+-                }
+-
+-                if scroll.stop {
+-                    pointer.pending_scroll = 0.0;
+-                }
+-
+-                let btn = if pointer.pending_scroll >= 15.0 {
+-                    pointer.pending_scroll = 0.0;
+-                    Some(PointerBtn::WheelDown)
+-                } else if pointer.pending_scroll <= -15.0 {
+-                    pointer.pending_scroll = 0.0;
+-                    Some(PointerBtn::WheelUp)
+-                } else {
+-                    None
+-                };
++                let invert_touchpad = ctx.state.shared_state.config.invert_touchpad_scrolling;
++                let btn = pointer.scroll.step(scroll, invert_touchpad);
+
+                 if let Some(btn) = btn {
+                     bar.click(
+@@ -350,12 +335,15 @@ fn wl_pointer_cb(ctx: EventCtx<State, WlPointer>) {
+             }
+         }
+         Event::Enter(args) => {
+-            let bar = ctx
++            pointer.leave_surface();
++            let Some(bar) = ctx
+                 .state
+                 .bars
+                 .iter()
+                 .find(|bar| bar.surface.id() == args.surface)
+-                .unwrap();
++            else {
++                return;
++            };
+             pointer.current_surface = Some(bar.surface);
+             pointer.x = args.surface_x.as_f64();
+             pointer.y = args.surface_y.as_f64();
+@@ -369,7 +357,7 @@ fn wl_pointer_cb(ctx: EventCtx<State, WlPointer>) {
+                 );
+             }
+         }
+-        Event::Leave(_) => pointer.current_surface = None,
++        Event::Leave(_) => pointer.leave_surface(),
+         Event::Motion(args) => {
+             pointer.x = args.surface_x.as_f64();
+             pointer.y = args.surface_y.as_f64();
+@@ -384,6 +372,12 @@ fn wl_pointer_cb(ctx: EventCtx<State, WlPointer>) {
+                 pointer.scroll_frame.absolute += args.value.as_f64();
+             }
+         }
++        Event::AxisValue120(args) if args.axis == wl_pointer::Axis::VerticalScroll => {
++            *pointer.scroll_frame.wheel.get_or_insert(0.0) += f64::from(args.value120);
++        }
++        Event::AxisDiscrete(args) if args.axis == wl_pointer::Axis::VerticalScroll => {
++            *pointer.scroll_frame.wheel.get_or_insert(0.0) += f64::from(args.discrete) * 120.0;
++        }
+         Event::AxisSource(source) => {
+             pointer.scroll_frame.is_finger = source == wl_pointer::AxisSource::Finger;
+         }
+@@ -396,10 +390,20 @@ fn wl_pointer_cb(ctx: EventCtx<State, WlPointer>) {
+     }
+ }
+
++impl Pointer {
++    fn leave_surface(&mut self) {
++        self.current_surface = None;
++        self.pending_button = None;
++        self.scroll = Scroll::default();
++        self.scroll_frame = ScrollFrame::default();
++    }
++}
++
+ #[derive(Debug, Default, Clone, Copy)]
+-pub struct ScrollFrame {
++struct ScrollFrame {
+     stop: bool,
+     absolute: f64,
++    wheel: Option<f64>,
+     is_finger: bool,
+ }
+
+@@ -410,3 +414,89 @@ impl ScrollFrame {
+         copy
+     }
+ }
++
++#[derive(Default)]
++struct Scroll {
++    wheel: f64,
++    continuous: f64,
++}
++
++impl Scroll {
++    fn step(&mut self, frame: ScrollFrame, invert_touchpad: bool) -> Option<PointerBtn> {
++        // Wheel frames report both axis distance and a logical delta. Use
++        // the latter exclusively; it can be a fraction of a detent.
++        let (pending, threshold) = if let Some(wheel) = frame.wheel {
++            self.continuous = 0.0;
++            self.wheel += wheel;
++            (&mut self.wheel, 120.0)
++        } else {
++            self.continuous += if frame.is_finger && invert_touchpad {
++                -frame.absolute
++            } else {
++                frame.absolute
++            };
++            (&mut self.continuous, 15.0)
++        };
++        let button = if pending.abs() >= threshold {
++            let button = if *pending > 0.0 {
++                PointerBtn::WheelDown
++            } else {
++                PointerBtn::WheelUp
++            };
++            // Avoid issuing multiple workspace IPC actions against one snapshot.
++            *pending %= threshold;
++            Some(button)
++        } else {
++            None
++        };
++        if frame.stop {
++            self.continuous = 0.0;
++        }
++        button
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn wheel(delta: f64) -> ScrollFrame {
++        ScrollFrame {
++            wheel: Some(delta),
++            absolute: 10.0,
++            ..Default::default()
++        }
++    }
++
++    #[test]
++    fn uses_each_wheel_detent_and_does_not_double_count_distance() {
++        let mut scroll = Scroll::default();
++        for _ in 0..2 {
++            assert_eq!(
++                scroll.step(wheel(120.0), false),
++                Some(PointerBtn::WheelDown)
++            );
++        }
++        for _ in 0..3 {
++            assert_eq!(scroll.step(wheel(-30.0), false), None);
++        }
++        assert_eq!(scroll.step(wheel(-30.0), false), Some(PointerBtn::WheelUp));
++        assert_eq!(scroll.step(ScrollFrame::default(), false), None);
++    }
++
++    #[test]
++    fn touchpad_stop_finishes_current_gesture_and_clears_leftover() {
++        let mut scroll = Scroll::default();
++        let mut frame = ScrollFrame {
++            is_finger: true,
++            absolute: 8.0,
++            ..Default::default()
++        };
++        assert_eq!(scroll.step(frame, true), None);
++        frame.stop = true;
++        assert_eq!(scroll.step(frame, true), Some(PointerBtn::WheelUp));
++        frame.stop = false;
++        frame.absolute = 14.0;
++        assert_eq!(scroll.step(frame, true), None);
++    }
++}
+diff --git a/src/status_cmd.rs b/src/status_cmd.rs
+index 68dd1b7..2f8eee8 100644
+--- a/src/status_cmd.rs
++++ b/src/status_cmd.rs
+@@ -9,7 +9,7 @@ use crate::utils::read_to_vec;
+
+ #[derive(Debug)]
+ pub struct StatusCmd {
+-    pub child: Child,
++    child: Child,
+     pub output: ChildStdout,
+     input: BufWriter<ChildStdin>,
+     protocol: Protocol,
+@@ -25,16 +25,18 @@ impl StatusCmd {
+             .spawn()?;
+         let output = child.stdout.take().unwrap();
+         let input = BufWriter::new(child.stdin.take().unwrap());
+-        if unsafe { libc::fcntl(output.as_raw_fd(), libc::F_SETFL, libc::O_NONBLOCK) } == -1 {
+-            return Err(io::Error::last_os_error().into());
+-        }
+-        Ok(Self {
++        let status = Self {
+             child,
+             output,
+             input,
+             protocol: Protocol::Unknown,
+             buf: Vec::new(),
+-        })
++        };
++        if unsafe { libc::fcntl(status.output.as_raw_fd(), libc::F_SETFL, libc::O_NONBLOCK) } == -1
++        {
++            return Err(io::Error::last_os_error().into());
++        }
++        Ok(status)
+     }
+
+     pub fn receive_blocks(&mut self) -> Result<Option<Vec<Block>>> {
+@@ -61,3 +63,32 @@ impl StatusCmd {
+         Ok(())
+     }
+ }
++
++impl Drop for StatusCmd {
++    fn drop(&mut self) {
++        // Drain the child on protocol failure, even if it exited first.
++        let result = self.child.try_wait().and_then(|status| {
++            if status.is_none() {
++                self.child.kill()?;
++                self.child.wait()?;
++            }
++            Ok(())
++        });
++        if let Err(err) = result {
++            eprintln!("status command cleanup: {err}");
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn status_exit_is_reported_to_main_loop() {
++        let mut status = StatusCmd::new("false").unwrap();
++        assert!(!status.child.wait().unwrap().success());
++        let error = status.receive_blocks().unwrap_err();
++        assert!(error.to_string().contains("status command exited"));
++    }
++}
+diff --git a/src/wm_info_provider/niri.rs b/src/wm_info_provider/niri.rs
+index 783ac4f..b9316d3 100644
+--- a/src/wm_info_provider/niri.rs
++++ b/src/wm_info_provider/niri.rs
+@@ -17,13 +17,14 @@ pub struct NiriInfoProvider {
+ }
+
+ impl NiriInfoProvider {
+-    pub fn new() -> Option<Self> {
+-        let ns = std::env::var("NIRI_SOCKET").ok()?;
+-        let ipc = Ipc::new(&ns)?;
+-        Some(Self {
++    pub fn from_env() -> io::Result<Option<Self>> {
++        let Some(socket) = std::env::var_os("NIRI_SOCKET") else {
++            return Ok(None);
++        };
++        Ok(Some(Self {
+             workspaces: Vec::new(),
+-            ipc,
+-        })
++            ipc: Ipc::new(socket.into())?,
++        }))
+     }
+
+     fn set_workspace(&self, id: u64) {
+@@ -36,13 +37,8 @@ impl NiriInfoProvider {
+ impl WmInfoProvider for NiriInfoProvider {
+     fn register(&self, event_loop: &mut EventLoop) {
+         event_loop.register_with_fd(self.ipc.sock.as_raw_fd(), |ctx| {
+-            match niri_cb(ctx.conn, ctx.state) {
+-                Ok(()) => Ok(event_loop::Action::Keep),
+-                Err(e) => {
+-                    ctx.state.set_error(ctx.conn, "niri", e);
+-                    Ok(event_loop::Action::Unregister)
+-                }
+-            }
++            anyhow::Context::context(niri_cb(ctx.conn, ctx.state), "Niri workspace stream failed")?;
++            Ok(event_loop::Action::Keep)
+         });
+     }
+
+@@ -168,12 +164,11 @@ struct Ipc {
+ }
+
+ impl Ipc {
+-    fn new(ns: &str) -> Option<Self> {
+-        let sock_path = PathBuf::from(ns);
+-        let mut sock = UnixStream::connect(sock_path.clone()).ok()?;
+-        sock.set_nonblocking(true).ok()?;
+-        sock.write_all("\"EventStream\"\n".as_bytes()).ok()?;
+-        Some(Self {
++    fn new(sock_path: PathBuf) -> io::Result<Self> {
++        let mut sock = UnixStream::connect(&sock_path)?;
++        sock.set_nonblocking(true)?;
++        sock.write_all(b"\"EventStream\"\n")?;
++        Ok(Self {
+             sock_path,
+             sock,
+             sock_buf: Vec::new(),
+diff --git a/src/wm_info_provider.rs b/src/wm_info_provider.rs
+index c2f6278..199d6d3 100644
+--- a/src/wm_info_provider.rs
++++ b/src/wm_info_provider.rs
+@@ -56,20 +56,22 @@ pub fn bind(
+     conn: &mut Connection<State>,
+     globals: &Globals,
+     config: &WmConfig,
+-) -> Box<dyn WmInfoProvider> {
++) -> anyhow::Result<Box<dyn WmInfoProvider>> {
++    use anyhow::Context as _;
++
++    if let Some(niri) = NiriInfoProvider::from_env().context("Cannot connect to NIRI_SOCKET")? {
++        return Ok(Box::new(niri));
++    }
++
+     if let Some(river) = RiverInfoProvider::bind(conn, globals, config) {
+-        return Box::new(river);
++        return Ok(Box::new(river));
+     }
+
+     if let Some(hyprland) = HyprlandInfoProvider::new() {
+-        return Box::new(hyprland);
++        return Ok(Box::new(hyprland));
+     }
+
+-    if let Some(niri) = NiriInfoProvider::new() {
+-        return Box::new(niri);
+-    }
+-
+-    Box::new(DummyInfoProvider)
++    Ok(Box::new(DummyInfoProvider))
+ }
+
+ #[derive(Debug)]

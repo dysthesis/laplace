@@ -74,7 +74,8 @@ in
           ro = [
             sloth.xdgVideosDir
             sloth.xdgPicturesDir
-            "/run/dbus/system_bus_socket"
+            # Leave the system bus unmounted: Spotify goes offline if
+            # NetworkManager reports local-only connectivity.
             "/etc/resolv.conf"
             (envSuffix "XDG_RUNTIME_DIR" "/doc")
             (sloth.concat' sloth.xdgConfigHome "/gtk-3.0")

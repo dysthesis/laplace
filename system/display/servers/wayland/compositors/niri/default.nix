@@ -20,11 +20,20 @@
   }: let
     integrated = shellPackage != null;
     palette = import ../../desktop/palette.nix;
-    lock = [(lib.getExe pkgs.configured.swaylock) "--daemonize"];
+    lock = [(lib.getExe' pkgs.systemd "systemctl") "--user" "start" "niri-lock.service"];
+    lockSession = pkgs.writeShellScript "niri-lock" ''
+      # Report readiness only after Niri confirms the lock. The locker remains the main PID.
+      exec ${lib.getExe pkgs.configured.swaylock} --ready-fd 3 3> >(
+        if IFS= read -r ready; then
+          exec ${lib.getExe' pkgs.systemd "systemd-notify"} --ready
+        fi
+      )
+    '';
     dunst = import ../../../../../../user/wrapped/dunst {inherit pkgs lib config launcher;};
     polkit = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
     niri = pkgs.unstable.callPackage ../../../../../../user/wrapped/niri {
       inherit pkgs lib config terminal launcher integrated;
+      lockCommand = lock;
       shellCommand =
         if integrated
         then [(lib.getExe shellPackage)]
@@ -64,7 +73,7 @@
         ${lib.optionalString (!integrated) ''
           test -x ${lib.getExe launcher.package}
           test -x ${lib.getExe dunst}
-          test -x ${builtins.head lock}
+          test -x ${lockSession}
         ''}
       ''
     ];
@@ -93,6 +102,10 @@
           sessionService "Desktop status bar (${bar.name})" [(lib.getExe barPackage)]
           // lib.optionalAttrs (bar.name == "i3bar-river") {
             after = ["niri.service" "dunst.service"];
+            unitConfig = {
+              StartLimitIntervalSec = "1min";
+              StartLimitBurst = 5;
+            };
           };
       }
       // lib.optionalAttrs (!integrated) {
@@ -105,17 +118,40 @@
             BusName = "org.freedesktop.Notifications";
           };
         };
-        niri-idle = sessionService "Niri idle and sleep locking" [
-          (lib.getExe pkgs.swayidle)
-          "-w"
-          "timeout"
-          "600"
-          (lib.escapeShellArgs lock)
-          "before-sleep"
-          (lib.escapeShellArgs lock)
-          "lock"
-          (lib.escapeShellArgs lock)
-        ];
+        # Independent of swayidle: restarting the idle monitor must not stop the locker.
+        niri-lock = {
+          description = "Niri session lock";
+          # Leave an active lock in place during a configuration switch.
+          restartIfChanged = false;
+          requisite = ["niri.service"];
+          after = ["niri.service"];
+          partOf = ["graphical-session.target"];
+          serviceConfig = {
+            Type = "notify";
+            NotifyAccess = "all";
+            ExecStart = "${lockSession}";
+            Restart = "on-failure";
+            RestartSec = 2;
+          };
+        };
+        niri-idle =
+          lib.recursiveUpdate (sessionService "Niri idle and sleep locking" [
+            (lib.getExe pkgs.swayidle)
+            # Do not import timeouts or hooks left by another Wayland session.
+            "-C"
+            "/dev/null"
+            "-w"
+            "timeout"
+            "600"
+            (lib.escapeShellArgs lock)
+            "before-sleep"
+            (lib.escapeShellArgs lock)
+            "lock"
+            (lib.escapeShellArgs lock)
+          ]) {
+            # swayidle can exit successfully after a logind D-Bus disconnect.
+            serviceConfig.Restart = "always";
+          };
       };
   };
 }

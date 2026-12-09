@@ -180,11 +180,13 @@ Deimos in this order:
    terminal application. Repeated launcher presses should not open duplicates.
 2. Click and scroll workspaces on the monitor without keyboard focus. Unplug
    and reconnect each monitor, and check the workspace indicators and bar on
-   both. Check that fullscreen hides the bar and that it returns afterwards.
+   both. Try single wheel detents as well as a touchpad. Check that fullscreen
+   hides the bar and that it returns afterwards.
 3. Change the default audio output, scroll the volume, and check mute and the
    mixer. Check notification actions, history and Do Not Disturb.
 4. Lock and unlock on both monitors, then check sleep/resume, screen sharing,
-   a graphical authentication prompt, and logout/re-login.
+   a graphical authentication prompt, and logout/re-login. Check that the lock
+   remains usable if the idle monitor restarts while the session is locked.
 
 Only the Foot terminal adapter is currently implemented; Ghostty is not a
 selectable component yet. Integrated Niri requires Vicinae's application and

@@ -110,7 +110,7 @@ in {
             map (bind: standaloneBinds.${bind.combo} or bind) data.binds
             ++ [
               (spawnBind "Mod+Space" "Launch an application" "launcher" [])
-              (spawnBind "Mod+Ctrl+L" "Lock session" "swaylock" [])
+              (spawnBind "Mod+Ctrl+L" "Lock session" "sessionLock" [])
               (spawnBind "Mod+N" "Recall notification" "dunstctl" ["history-pop"])
               (spawnBind "Mod+Shift+N" "Toggle do not disturb" "dunstctl" ["set-paused" "toggle"])
               (actionBind "Alt+Tab" "Focus previous window" "focus-window-previous")
