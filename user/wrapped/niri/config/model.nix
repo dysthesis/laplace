@@ -58,42 +58,76 @@ in {
       "Mod+Ctrl+WheelScrollLeft" = null;
       "Mod+Ctrl+WheelScrollRight" = null;
     };
-    settings =
-      if !integrated
-      then data
-      else
-        data
-        // {
-          cursor =
-            data.cursor
-            // {
-              xcursorSize = 24;
-              hideAfterInactiveMs = 3000;
+    localVolumeBind = combo: repeat: args:
+      (spawnBind combo null "wpctl" args)
+      // {
+        inherit repeat;
+        allowWhenLocked = true;
+      };
+    standaloneBinds = {
+      "Mod+R" = spawnBind "Mod+R" null "launcher" [];
+      "Mod+Shift+E" = actionBind "Mod+Shift+E" "Log out (confirm first)" "quit";
+      inherit (desktopBinds) "Mod+Shift+Tab";
+      "XF86AudioRaiseVolume" = localVolumeBind "XF86AudioRaiseVolume" true ["set-volume" "-l" "1.0" "@DEFAULT_AUDIO_SINK@" "5%+"];
+      "XF86AudioMute" = localVolumeBind "XF86AudioMute" false ["set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"];
+    };
+    desktopSettings =
+      data
+      // {
+        cursor = data.cursor // {xcursorSize = 24;};
+        input =
+          data.input
+          // {
+            focusFollowsMouse."max-scroll-amount" = "0%";
+            workspaceAutoBackAndForth = false;
+          };
+        hotkeyOverlay = data.hotkeyOverlay // {skipAtStartup = true;};
+        layout =
+          data.layout
+          // {
+            focusRing = {
+              width = 2;
+              activeColour = palette.focus;
+              inactiveColour = palette.border;
             };
-          input =
-            data.input
-            // {
-              focusFollowsMouse = data.input.focusFollowsMouse // {"max-scroll-amount" = "0%";};
-              workspaceAutoBackAndForth = false;
-            };
-          hotkeyOverlay = data.hotkeyOverlay // {skipAtStartup = true;};
-          layout =
-            data.layout
-            // {
-              gaps = 10;
-              focusRing = {
-                width = 2;
+            tabIndicator =
+              data.layout.tabIndicator
+              // {
                 activeColour = palette.focus;
                 inactiveColour = palette.border;
+                urgentColour = palette.urgent;
               };
-              tabIndicator =
-                data.layout.tabIndicator
-                // {
-                  activeColour = palette.focus;
-                  inactiveColour = palette.border;
-                  urgentColour = palette.urgent;
-                };
-            };
+          };
+      };
+    settings =
+      if !integrated
+      then
+        desktopSettings
+        // {
+          # Vicinae's layer namespace is not a window matcher.
+          windowRules = lib.filter (rule: !lib.any (match: match ? namespace) rule.matches) data.windowRules;
+          binds =
+            map (bind: standaloneBinds.${bind.combo} or bind) data.binds
+            ++ [
+              (spawnBind "Mod+Space" "Launch an application" "launcher" [])
+              (spawnBind "Mod+Ctrl+L" "Lock session" "swaylock" [])
+              (spawnBind "Mod+N" "Recall notification" "dunstctl" ["history-pop"])
+              (spawnBind "Mod+Shift+N" "Toggle do not disturb" "dunstctl" ["set-paused" "toggle"])
+              (actionBind "Alt+Tab" "Focus previous window" "focus-window-previous")
+              (actionBind "Mod+Tab" "Focus previous workspace" "focus-workspace-previous")
+              (actionBind "Mod+Ctrl+Period" "Move workspace to right monitor" "move-workspace-to-monitor-right")
+              (localVolumeBind "XF86AudioMicMute" false ["set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"])
+              (spawnBind "XF86AudioPlay" "Play or pause media" "playerctl" ["play-pause"])
+              (spawnBind "XF86AudioPause" "Pause media" "playerctl" ["pause"])
+              (spawnBind "XF86AudioNext" "Next track" "playerctl" ["next"])
+              (spawnBind "XF86AudioPrev" "Previous track" "playerctl" ["previous"])
+            ];
+        }
+      else
+        desktopSettings
+        // {
+          cursor = desktopSettings.cursor // {hideAfterInactiveMs = 3000;};
+          layout = desktopSettings.layout // {gaps = 10;};
           windowRules =
             lib.filter (
               rule:

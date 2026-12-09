@@ -58,7 +58,7 @@ in {
           default = null;
         };
         bar = lib.mkOption {
-          type = lib.types.nullOr (factory ["waybar"] lib.types.package);
+          type = lib.types.nullOr (factory ["waybar" "i3bar-river"] lib.types.package);
           default = null;
         };
         shell = lib.mkOption {
@@ -88,11 +88,15 @@ in {
             != null
             && (
               if desktop.shell != null
-              then desktop.launcher.name == "vicinae" && desktop.wm.logout != null
+              then
+                desktop.launcher.name
+                == "vicinae"
+                && desktop.wm.logout != null
+                && (desktop.bar == null || desktop.bar.name == "waybar")
               else desktop.launcher.name == "fuzzel" && desktop.bar != null
             )
           else desktop.shell == null && desktop.bar == null && desktop.launcher == null
-        ) "Niri requires Noctalia/Vicinae or Waybar/Fuzzel; legacy WMs retain their own shell, bar and launcher.";
+        ) "Niri requires Noctalia/Vicinae (optional Waybar), or Fuzzel with Waybar or i3bar-river; legacy WMs retain their own shell, bar and launcher.";
         # Legacy providers may not consume the required terminal.
           builtins.deepSeq desktop.term desktop;
   };

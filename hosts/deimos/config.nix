@@ -9,8 +9,6 @@
     environment.systemPackages = with pkgs; [
       android-tools
       usbutils
-
-      polkit_gnome
     ];
 
     networking = {
@@ -42,8 +40,10 @@
       harden = lib.mkForce ["malloc"];
       desktop = with lib.components; {
         server = wayland;
-        wm = dwl;
+        wm = niri;
         term = foot;
+        bar = i3bar-river;
+        launcher = fuzzel;
       };
       hardware = {
         cpu = ["amd"];

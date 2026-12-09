@@ -9,6 +9,7 @@
   muted = "#aaaaaa";
   dim = "#7a7a7a";
   focus = "#7788AA";
+  focusShade = "#293347";
   info = "#708090";
   success = "#789978";
   warning = "#ffaa88";

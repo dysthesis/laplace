@@ -7,7 +7,6 @@
   launcher,
   ...
 }: let
-  palette = import ./palette.nix;
   sessionService = description: argv: {
     inherit description;
     after = ["niri.service" "dbus.socket"];
@@ -23,15 +22,7 @@
 in {
   environment.systemPackages = [shell launcher.package pkgs.ddcutil];
 
-  laplace.gtk = {
-    cssText = lib.mkDefault (import ./gtk.nix palette);
-    fontName = lib.mkDefault "Atkinson Hyperlegible Next 10";
-    preferDark = lib.mkDefault true;
-    cursor.size = lib.mkDefault 24;
-  };
-
   systemd.user.services = {
-    niri.enableDefaultPath = false;
     noctalia =
       sessionService "Desktop shell and notifications"
       [(lib.getExe shell)]
@@ -52,7 +43,6 @@ in {
         # A launcher restart must not stop applications that it started.
         serviceConfig.KillMode = "process";
       };
-    polkit-gnome = sessionService "Polkit authentication agent" ["${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1"];
   };
 
   laplace.display.checkCommands = [
@@ -62,7 +52,6 @@ in {
       test -r ${launcher.package.themeFile}
       test -x ${lib.getExe pkgs.configured.swaylock}
       test -x ${lib.getExe pkgs.pwvucontrol}
-      test -x ${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1
     ''
   ];
 }

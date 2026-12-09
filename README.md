@@ -111,7 +111,7 @@ secret preparation, decommissioning and relocation.
 
 Configure `laplace.desktop` directly in the host's `config.nix`. It is a normal
 NixOS option; a non-null value requires `"desktop"` in `laplace.profiles`.
-Deimos and Phobos declare their existing components explicitly:
+Deimos and Phobos select their components explicitly. Deimos uses:
 
 ```nix
 {lib, ...}: {
@@ -119,9 +119,9 @@ Deimos and Phobos declare their existing components explicitly:
   laplace.desktop = with lib.components; {
     server = wayland;
     wm = niri;
-    shell = noctalia;
     term = foot;
-    launcher = vicinae;
+    bar = i3bar-river;
+    launcher = fuzzel;
   };
 }
 ```
@@ -143,15 +143,48 @@ selected WM may require them:
 | -------------------------------------------- | --------------------------------------------------------------- |
 | Niri with Noctalia                           | `wm = niri; shell = noctalia; launcher = vicinae;`              |
 | Niri with Noctalia and external Waybar       | Add `bar = waybar;` to the row above                            |
-| Standalone Niri                              | `wm = niri; bar = waybar; launcher = fuzzel;`                   |
+| Standalone Niri                              | `wm = niri; bar = i3bar-river; launcher = fuzzel;` (or `bar = waybar;`) |
 | Existing custom Hyprland, Sway, River or dwl | Select that `wm`; leave shell, bar and launcher null            |
 | Existing XMonad                              | `server = xorg; wm = xmonad;` with shell, bar and launcher null |
 
 Waybar is a bar, not a replacement for Noctalia's notification, wallpaper and idle
 services. `shell = noctalia; bar = waybar;` disables Noctalia's bars after saved
 settings are applied, including per-monitor overrides. Other saved settings
-remain effective and are not rewritten by the bar policy. Standalone Niri keeps
-its existing Dunst and swaybg services. There is no independent notification selector.
+remain effective and are not rewritten by the bar policy. Standalone Niri uses
+Dunst, swaybg, a Polkit agent and swayidle. There is no independent notification
+selector.
+
+On Deimos, **Super+Space** (or **Super+R**) opens Fuzzel on Niri's focused
+output. **Apps** in the bar opens the same launcher. Type to filter, press
+**Enter** to launch or **Escape** to cancel. **Super+Enter** opens Foot.
+The bar labels workspace indices per monitor: blue means keyboard focus,
+dark blue means visible on the other output, and a dim final number is the
+spare workspace. Click a number or scroll over the workspace labels to switch
+on that output. Scroll over audio to adjust it, right-click to mute, or
+left-click to open the mixer. Click the bell to recall a notification and
+right-click to toggle Do Not Disturb (**Super+N** / **Super+Shift+N** from
+the keyboard). Right-click a notification to select one of its actions in
+Fuzzel. Click the network indicator for address details.
+
+**Super+Ctrl+L** locks the session; it also locks after ten minutes idle and
+before sleep. **Super+Shift+E** asks before logging out. **Super+Shift+/** opens
+the shortcut overlay. **Super+Tab** returns to the previous workspace;
+**Super+Ctrl+, / .** moves the current workspace to the other monitor.
+i3bar-river has no system tray, and this setup does not record clipboard
+history. External monitor brightness remains a monitor control; the
+brightness keys act on supported backlight devices.
+
+After switching generations, log out of dwl before starting Niri. Check on
+Deimos in this order:
+1. Open Fuzzel from each monitor, cancel it, and launch a regular and a
+   terminal application. Repeated launcher presses should not open duplicates.
+2. Click and scroll workspaces on the monitor without keyboard focus. Unplug
+   and reconnect each monitor, and check the workspace indicators and bar on
+   both. Check that fullscreen hides the bar and that it returns afterwards.
+3. Change the default audio output, scroll the volume, and check mute and the
+   mixer. Check notification actions, history and Do Not Disturb.
+4. Lock and unlock on both monitors, then check sleep/resume, screen sharing,
+   a graphical authentication prompt, and logout/re-login.
 
 Only the Foot terminal adapter is currently implemented; Ghostty is not a
 selectable component yet. Integrated Niri requires Vicinae's application and

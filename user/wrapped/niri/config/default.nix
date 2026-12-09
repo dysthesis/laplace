@@ -24,6 +24,11 @@
         wpctl = [(lib.getExe' pkgs.wireplumber "wpctl")];
         xwaylandSatellite = lib.getExe pkgs.xwayland-satellite;
       }
+      // lib.optionalAttrs (!integrated) {
+        swaylock = [(lib.getExe pkgs.configured.swaylock)];
+        dunstctl = [(lib.getExe' pkgs.dunst "dunstctl")];
+        playerctl = [(lib.getExe pkgs.playerctl)];
+      }
       // lib.optionalAttrs integrated {
         noctalia = shellCommand;
         clipboard = launcher.clipboard or null;

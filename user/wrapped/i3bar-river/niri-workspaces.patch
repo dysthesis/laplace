@@ -1,0 +1,365 @@
+diff --git i/src/bar.rs w/src/bar.rs
+index afb221d..f37e8e0 100644
+--- i/src/bar.rs
++++ w/src/bar.rs
+@@ -34,6 +34,6 @@ pub struct Bar {
+     layout_name: Option<String>,
+     mode_name: Option<String>,
+-    tags_btns: ButtonManager<u32>,
+-    tags_computed: Vec<(u32, ColorPair, ComputedText)>,
++    tags_btns: ButtonManager<u64>,
++    tags_computed: Vec<(u64, ColorPair, ComputedText)>,
+     layout_name_computed: Option<ComputedText>,
+     mode_computed: Option<ComputedText>,
+@@ -217,4 +217,9 @@ impl Bar {
+                 } else if tag.is_focused {
+                     (ss.config.tag_focused_bg, ss.config.tag_focused_fg)
++                } else if tag.is_visible {
++                    (
++                        ss.config.tag_visible_bg.unwrap_or(ss.config.tag_focused_bg),
++                        ss.config.tag_visible_fg.unwrap_or(ss.config.tag_focused_fg),
++                    )
+                 } else if tag.is_active {
+                     (ss.config.tag_bg, ss.config.tag_fg)
+diff --git i/src/config.rs w/src/config.rs
+index e84607a..6754f6b 100644
+--- i/src/config.rs
++++ w/src/config.rs
+@@ -23,4 +23,6 @@ pub struct Config {
+     pub tag_focused_fg: Color,
+     pub tag_focused_bg: Color,
++    pub tag_visible_fg: Option<Color>,
++    pub tag_visible_bg: Option<Color>,
+     pub tag_urgent_fg: Color,
+     pub tag_urgent_bg: Color,
+@@ -68,4 +70,6 @@ impl Default for Config {
+             tag_focused_fg: Color::from_rgba_hex(0x1d2021ff),
+             tag_focused_bg: Color::from_rgba_hex(0x689d68ff),
++            tag_visible_fg: None,
++            tag_visible_bg: None,
+             tag_urgent_fg: Color::from_rgba_hex(0x282828ff),
+             tag_urgent_bg: Color::from_rgba_hex(0xcc241dff),
+diff --git i/src/wm_info_provider.rs w/src/wm_info_provider.rs
+index b3c6618..c2f6278 100644
+--- i/src/wm_info_provider.rs
++++ w/src/wm_info_provider.rs
+@@ -44,5 +44,5 @@ pub trait WmInfoProvider {
+         _output: &Output,
+         _seat: WlSeat,
+-        _tag_id: Option<u32>,
++        _tag_id: Option<u64>,
+         _btn: PointerBtn,
+     ) {
+@@ -75,7 +75,8 @@ pub fn bind(
+ #[derive(Debug)]
+ pub struct Tag {
+-    pub id: u32,
++    pub id: u64,
+     pub name: String,
+     pub is_focused: bool,
++    pub is_visible: bool,
+     pub is_active: bool,
+     pub is_urgent: bool,
+diff --git i/src/wm_info_provider/hyprland.rs w/src/wm_info_provider/hyprland.rs
+index 6deeec1..d004a4a 100644
+--- i/src/wm_info_provider/hyprland.rs
++++ w/src/wm_info_provider/hyprland.rs
+@@ -32,5 +32,5 @@ impl HyprlandInfoProvider {
+     }
+
+-    fn set_workspace(&self, id: u32) {
++    fn set_workspace(&self, id: u64) {
+         let _ = self.ipc.exec(&format!("/dispatch workspace {id}"));
+     }
+@@ -55,7 +55,8 @@ impl WmInfoProvider for HyprlandInfoProvider {
+             .filter(|ws| ws.monitor == output.name)
+             .map(|ws| Tag {
+-                id: ws.id,
++                id: u64::from(ws.id),
+                 name: ws.name.clone(),
+                 is_focused: ws.name == self.active_name,
++                is_visible: false,
+                 is_active: true,
+                 is_urgent: false,
+@@ -69,5 +70,5 @@ impl WmInfoProvider for HyprlandInfoProvider {
+         output: &Output,
+         _: WlSeat,
+-        tag_id: Option<u32>,
++        tag_id: Option<u64>,
+         btn: PointerBtn,
+     ) {
+@@ -89,5 +90,5 @@ impl WmInfoProvider for HyprlandInfoProvider {
+                             .rfind(|ws| ws.monitor == output.name)
+                         {
+-                            self.set_workspace(prev.id);
++                            self.set_workspace(u64::from(prev.id));
+                         }
+                     } else {
+@@ -97,5 +98,5 @@ impl WmInfoProvider for HyprlandInfoProvider {
+                             .find(|ws| ws.monitor == output.name)
+                         {
+-                            self.set_workspace(next.id);
++                            self.set_workspace(u64::from(next.id));
+                         }
+                     }
+diff --git i/src/wm_info_provider/niri.rs w/src/wm_info_provider/niri.rs
+index 9f37c3b..783ac4f 100644
+--- i/src/wm_info_provider/niri.rs
++++ w/src/wm_info_provider/niri.rs
+@@ -27,8 +27,8 @@ impl NiriInfoProvider {
+     }
+
+-    fn set_workspace(&self, idx: u32) {
+-        let _ = self.ipc.exec(&format!(
+-            r#"{{"Action":{{"FocusWorkspace":{{"reference":{{"Index":{idx}}}}}}}}}"#
+-        ));
++    fn set_workspace(&self, id: u64) {
++        if let Err(err) = self.ipc.exec(&focus_request(id)) {
++            eprintln!("niri: cannot focus workspace {id}: {err}");
++        }
+     }
+ }
+@@ -48,13 +48,10 @@ impl WmInfoProvider for NiriInfoProvider {
+
+     fn get_tags(&self, output: &Output) -> Vec<Tag> {
+-        // Niri always generates an empty workspace rather than having an explicit workspace
+-        // creation command, so we make the last workspace active only if the user is looking at
+-        // it. This makes the behavior of `hide_inactive_tags` useful for Niri. Because we're
+-        // looking for the last element, we have to create an intermediate vector to get the
+-        // length.
++        // Niri appends a spare workspace. Style it separately unless it is
++        // already visible or named.
+         let output_workspaces: Vec<_> = self
+             .workspaces
+             .iter()
+-            .filter(|ws| ws.output == output.name)
++            .filter(|ws| ws.output.as_deref() == Some(output.name.as_str()))
+             .collect();
+         output_workspaces
+@@ -62,12 +59,13 @@ impl WmInfoProvider for NiriInfoProvider {
+             .enumerate()
+             .map(|(i, ws)| Tag {
+-                id: ws.idx,
++                id: ws.id,
+                 name: ws.name.clone().map_or_else(
+                     || ws.idx.to_string(),
+                     |name| format!("{0} / {1}", ws.idx, name),
+                 ),
+-                is_focused: ws.is_active,
+-                is_active: i < output_workspaces.len() - 1 || ws.is_focused,
+-                is_urgent: false,
++                is_focused: ws.is_focused,
++                is_visible: ws.is_active,
++                is_active: i + 1 < output_workspaces.len() || ws.is_active || ws.name.is_some(),
++                is_urgent: ws.is_urgent,
+             })
+             .collect()
+@@ -79,5 +77,5 @@ impl WmInfoProvider for NiriInfoProvider {
+         output: &Output,
+         _: WlSeat,
+-        tag_id: Option<u32>,
++        tag_id: Option<u64>,
+         btn: PointerBtn,
+     ) {
+@@ -89,25 +87,6 @@ impl WmInfoProvider for NiriInfoProvider {
+             }
+             PointerBtn::WheelUp | PointerBtn::WheelDown => {
+-                if let Some(active_i) = self
+-                    .workspaces
+-                    .iter()
+-                    .position(|ws| ws.output == output.name && ws.is_focused)
+-                {
+-                    if btn == PointerBtn::WheelUp {
+-                        if let Some(prev) = self.workspaces[..active_i]
+-                            .iter()
+-                            .rfind(|ws| ws.output == output.name)
+-                        {
+-                            self.set_workspace(prev.idx);
+-                        }
+-                    } else {
+-                        if let Some(next) = self.workspaces[active_i..]
+-                            .iter()
+-                            .skip(1)
+-                            .find(|ws| ws.output == output.name)
+-                        {
+-                            self.set_workspace(next.idx);
+-                        }
+-                    }
++                if let Some(id) = adjacent_workspace(&self.workspaces, &output.name, btn) {
++                    self.set_workspace(id);
+                 }
+             }
+@@ -121,4 +100,23 @@ impl WmInfoProvider for NiriInfoProvider {
+ }
+
++fn focus_request(id: u64) -> String {
++    serde_json::json!({"Action": {"FocusWorkspace": {"reference": {"Id": id}}}}).to_string()
++}
++
++// Workspaces are sorted by index. Scroll relative to the visible workspace on
++// the pointer's output, not the keyboard-focused workspace on another output.
++fn adjacent_workspace(workspaces: &[IpcWorkspace], output: &str, btn: PointerBtn) -> Option<u64> {
++    let on_output = |ws: &IpcWorkspace| ws.output.as_deref() == Some(output);
++    let active = workspaces
++        .iter()
++        .position(|ws| on_output(ws) && ws.is_active)?;
++    let target = match btn {
++        PointerBtn::WheelUp => workspaces[..active].iter().rfind(|ws| on_output(ws)),
++        PointerBtn::WheelDown => workspaces[active + 1..].iter().find(|ws| on_output(ws)),
++        _ => None,
++    };
++    target.map(|ws| ws.id)
++}
++
+ fn niri_cb(conn: &mut Connection<State>, state: &mut State) -> io::Result<()> {
+     let niri = state.shared_state.get_niri().unwrap();
+@@ -132,22 +130,21 @@ fn niri_cb(conn: &mut Connection<State>, state: &mut State) -> io::Result<()> {
+             }
+             Ok(IpcEvent::WorkspaceActivated { id, focused }) => {
+-                if let Some(new_active) = niri.workspaces.iter().position(|ws| ws.id == id) {
+-                    // Clear the previous active workspace and apply it to the new one.
+-                    if let Some(previous_active) = niri.workspaces.iter().position(|ws| {
+-                        ws.is_active && ws.output == niri.workspaces[new_active].output
+-                    }) {
+-                        niri.workspaces[previous_active].is_active = false;
+-                        niri.workspaces[new_active].is_active = true;
+-                        updated = true;
+-                    }
+-                    if focused {
+-                        if let Some(previous_focused) =
+-                            niri.workspaces.iter().position(|ws| ws.is_focused)
+-                        {
+-                            niri.workspaces[previous_focused].is_focused = false;
+-                            niri.workspaces[new_active].is_focused = true;
+-                            updated = true;
++                if let Some(workspace) = niri.workspaces.iter().find(|ws| ws.id == id) {
++                    let output = workspace.output.clone();
++                    for ws in &mut niri.workspaces {
++                        if ws.output == output {
++                            ws.is_active = ws.id == id;
++                        }
++                        if focused {
++                            ws.is_focused = ws.id == id;
+                         }
+                     }
++                    updated = true;
++                }
++            }
++            Ok(IpcEvent::WorkspaceUrgencyChanged { id, urgent }) => {
++                if let Some(ws) = niri.workspaces.iter_mut().find(|ws| ws.id == id) {
++                    ws.is_urgent = urgent;
++                    updated = true;
+                 }
+             }
+@@ -186,6 +183,5 @@ impl Ipc {
+     fn exec(&self, cmd: &str) -> io::Result<()> {
+         let mut sock = UnixStream::connect(&self.sock_path)?;
+-        sock.write_all(cmd.as_bytes())?;
+-        sock.flush()?;
++        writeln!(sock, "{cmd}")?;
+         Ok(())
+     }
+@@ -201,5 +197,5 @@ impl Ipc {
+                 return Err(io::Error::new(
+                     io::ErrorKind::BrokenPipe,
+-                    "niri socked disconnected",
++                    "niri socket disconnected",
+                 ));
+             }
+@@ -210,8 +206,10 @@ impl Ipc {
+ #[derive(Debug, serde::Deserialize)]
+ struct IpcWorkspace {
+-    id: u32,  // Niri's internal id is monotonic, only used for comparison.
+-    idx: u32, // idx is the user-facing workspace number.
++    id: u64, // Stable across monitors and workspace reordering.
++    idx: u8, // User-facing workspace number.
+     name: Option<String>,
+-    output: String,
++    output: Option<String>,
++    #[serde(default)]
++    is_urgent: bool,
+     is_focused: bool,
+     is_active: bool, // Niri's is_active means the workspace is visible on a display.
+@@ -225,8 +223,60 @@ enum IpcEvent {
+     },
+     WorkspaceActivated {
+-        id: u32,
++        id: u64,
+         focused: bool,
+     },
++    WorkspaceUrgencyChanged {
++        id: u64,
++        urgent: bool,
++    },
+     #[serde(untagged)]
+     Ignored(IgnoredAny),
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn clicks_use_64_bit_workspace_ids_not_output_local_indices() {
++        let request = focus_request(4294967296);
++        let value: serde_json::Value = serde_json::from_str(&request).unwrap();
++        assert_eq!(
++            value.pointer("/Action/FocusWorkspace/reference/Id"),
++            Some(&serde_json::json!(4294967296u64))
++        );
++    }
++
++    #[test]
++    fn scroll_uses_visible_workspace_on_pointer_output() {
++        let event: IpcEvent = serde_json::from_str(
++            r#"{"WorkspacesChanged": {"workspaces": [
++                {"id":1,"idx":1,"output":"DP-2","is_active":true,"is_focused":true},
++                {"id":2,"idx":1,"output":"HDMI-A-1","is_active":true,"is_focused":false},
++                {"id":3,"idx":2,"output":"DP-2","is_active":false,"is_focused":false},
++                {"id":4294967296,"idx":2,"output":"HDMI-A-1","is_active":false,"is_focused":false},
++                {"id":4,"idx":3,"output":null,"is_active":false,"is_focused":false}
++            ]}}"#,
++        )
++        .unwrap();
++        let IpcEvent::WorkspacesChanged { workspaces } = event else {
++            panic!("expected workspace snapshot");
++        };
++        assert_eq!(
++            adjacent_workspace(&workspaces, "HDMI-A-1", PointerBtn::WheelDown),
++            Some(4294967296)
++        );
++        assert_eq!(
++            adjacent_workspace(&workspaces, "HDMI-A-1", PointerBtn::WheelUp),
++            None
++        );
++        assert_eq!(
++            adjacent_workspace(&workspaces, "DP-2", PointerBtn::WheelDown),
++            Some(3)
++        );
++        assert_eq!(
++            adjacent_workspace(&workspaces, "DP-9", PointerBtn::WheelDown),
++            None
++        );
++    }
++}
+diff --git i/src/wm_info_provider/river.rs w/src/wm_info_provider/river.rs
+index 61b7e2b..8fa4956 100644
+--- i/src/wm_info_provider/river.rs
++++ w/src/wm_info_provider/river.rs
+@@ -95,7 +95,8 @@ impl WmInfoProvider for RiverInfoProvider {
+         (1..=u8::min(self.max_tag, 32))
+             .map(|tag| Tag {
+-                id: tag as u32,
++                id: u64::from(tag),
+                 name: tag.to_string(),
+                 is_focused: status.focused_tags & (1 << (tag - 1)) != 0,
++                is_visible: false,
+                 is_active: status.active_tags & (1 << (tag - 1)) != 0,
+                 is_urgent: status.urgent_tags & (1 << (tag - 1)) != 0,
+@@ -121,5 +122,5 @@ impl WmInfoProvider for RiverInfoProvider {
+         output: &Output,
+         seat: WlSeat,
+-        tag_id: Option<u32>,
++        tag_id: Option<u64>,
+         btn: PointerBtn,
+     ) {

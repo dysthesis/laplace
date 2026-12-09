@@ -28,6 +28,7 @@
       modules = [{laplace.desktop = lib.mkForce selected;}];
     };
   standalone = select standaloneSelection;
+  deimos = nixosConfigurations.deimos;
   externalBar = select (integratedSelection // {bar = components.waybar;});
   empty = select null;
   sway = select swaySelection;
@@ -54,7 +55,7 @@
   rejected = host: !(builtins.tryEval (builtins.deepSeq host.config.laplace.desktop true)).success;
   managedUnits = host:
     lib.filter
-    (name: builtins.elem name ["niri-swallow" "noctalia" "vicinae" "polkit-gnome" "swaybg" "waybar" "dunst"])
+    (name: builtins.elem name ["niri-idle" "niri-swallow" "noctalia" "vicinae" "polkit-gnome" "swaybg" "waybar" "i3bar-river" "dunst"])
     (builtins.attrNames host.config.systemd.user.services);
   noNiri = host:
     !host.config.programs.niri.enable
@@ -124,6 +125,7 @@ in {
     assert rejected (select (swaySelection // {server = components.xorg;}));
     assert rejected (select (integratedSelection // {launcher = null;}));
     assert rejected (select (integratedSelection // {launcher = components.fuzzel;}));
+    assert rejected (select (integratedSelection // {bar = components.i3bar-river;}));
     assert rejected (select (swaySelection // {bar = components.waybar;}));
     assert builtins.isString (legacyWithoutUser swaySelection).config.system.build.toplevel.drvPath;
     assert !(builtins.tryEval withoutTerminal.config.system.build.toplevel.drvPath).success;
@@ -143,7 +145,14 @@ in {
     assert empty.config.xdg.portal.config.common == nixosConfigurations.phobos.config.xdg.portal.config.common;
     assert noNiri sway && managedUnits sway == [];
     assert sway.config.laplace.wm.protocol == "wayland" && !sway.config.programs.sway.enable;
-    assert managedUnits standalone == ["dunst" "niri-swallow" "swaybg" "waybar"];
+    assert managedUnits standalone == ["dunst" "niri-idle" "niri-swallow" "polkit-gnome" "swaybg" "waybar"];
+    assert managedUnits deimos == ["dunst" "i3bar-river" "niri-idle" "niri-swallow" "polkit-gnome" "swaybg"];
+    assert deimos.config.laplace.desktop.launcher.name == "fuzzel";
+    assert deimos.config.systemd.user.services.i3bar-river.partOf == ["graphical-session.target"];
+    assert deimos.config.systemd.user.services.i3bar-river.after == ["niri.service" "dunst.service"];
+    assert deimos.config.systemd.user.services.dunst.serviceConfig.BusName == "org.freedesktop.Notifications";
+    assert deimos.config.systemd.user.services.niri-idle.partOf == ["graphical-session.target"];
+    assert deimos.config.security.pam.services ? swaylock;
     assert managedUnits externalBar == ["niri-swallow" "noctalia" "polkit-gnome" "vicinae" "waybar"];
     assert externalBar.config.systemd.user.services.vicinae.serviceConfig.KillMode == "process";
     assert externalBar.config.systemd.user.services.noctalia.partOf == ["graphical-session.target"];

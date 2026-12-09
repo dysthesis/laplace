@@ -23,10 +23,14 @@
     if desktop == null || desktop.wm.logout == null
     then null
     else desktop.wm.logout {inherit pkgs lib;};
-  barPackage =
-    if desktop == null || desktop.bar == null
+  bar =
+    if desktop == null
     then null
-    else desktop.bar.build {inherit pkgs lib config;};
+    else desktop.bar;
+  barPackage =
+    if bar == null
+    then null
+    else bar.build {inherit pkgs lib config launcher;};
   shellPackage =
     if desktop == null || desktop.shell == null
     then null
@@ -36,7 +40,7 @@
         launcherOpen = launcher.open;
         barEnabled = barPackage == null;
       };
-  args = {inherit config lib pkgs utils inputs terminal launcher logout barPackage shellPackage;};
+  args = {inherit config lib pkgs utils inputs terminal launcher logout bar barPackage shellPackage;};
   wm =
     if desktop == null
     then {}

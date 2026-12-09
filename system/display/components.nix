@@ -17,6 +17,10 @@
     name = "waybar";
     build = import ../../user/wrapped/waybar;
   };
+  i3bar-river = {
+    name = "i3bar-river";
+    build = import ../../user/wrapped/i3bar-river;
+  };
   foot = {
     name = "foot";
     build = import ../../user/wrapped/foot/operations.nix;

@@ -9,7 +9,6 @@
   inherit (lib) makeOverridable;
   system = pkgs.stdenv.hostPlatform.system;
   desktop = config.laplace.desktop;
-  integrated = desktop != null && desktop.shell != null;
   terminal =
     (
       if desktop == null
@@ -96,7 +95,8 @@
           ;
       };
       swaylock = callPackage ./swaylock {
-        inherit lib pkgs integrated;
+        inherit lib pkgs;
+        integrated = desktop != null && desktop.wm.name == "niri";
       };
       hyprland = callPackage ./hyprland {
         inherit

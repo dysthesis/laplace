@@ -13,11 +13,16 @@
     terminal,
     launcher,
     logout,
+    bar,
     barPackage,
     shellPackage,
     ...
   }: let
     integrated = shellPackage != null;
+    palette = import ../../desktop/palette.nix;
+    lock = [(lib.getExe pkgs.configured.swaylock) "--daemonize"];
+    dunst = import ../../../../../../user/wrapped/dunst {inherit pkgs lib config launcher;};
+    polkit = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
     niri = pkgs.unstable.callPackage ../../../../../../user/wrapped/niri {
       inherit pkgs lib config terminal launcher integrated;
       shellCommand =
@@ -38,6 +43,13 @@
       };
     };
   in {
+    environment.systemPackages = lib.optionals (!integrated) [launcher.package];
+    laplace.gtk = {
+      cssText = lib.mkDefault (import ../../desktop/gtk.nix palette);
+      fontName = lib.mkDefault "Atkinson Hyperlegible Next 10";
+      preferDark = lib.mkDefault true;
+      cursor.size = lib.mkDefault 24;
+    };
     laplace.wm = {
       protocol = "wayland";
       login = [(lib.getExe' niri "niri-session")];
@@ -47,10 +59,12 @@
       ''
         ${lib.getExe niri} validate
         test -x ${lib.escapeShellArg (builtins.head terminal.launch)}
+        test -x ${polkit}
         ${lib.optionalString (barPackage != null) "test -x ${lib.getExe barPackage}"}
         ${lib.optionalString (!integrated) ''
           test -x ${lib.getExe launcher.package}
-          test -x ${lib.getExe pkgs.configured.dunst}
+          test -x ${lib.getExe dunst}
+          test -x ${builtins.head lock}
         ''}
       ''
     ];
@@ -62,6 +76,12 @@
     };
     systemd.user.services =
       {
+        polkit-gnome =
+          sessionService "Polkit authentication agent" [polkit]
+          // {
+            after = ["niri.service" "dbus.socket"];
+            requires = ["dbus.socket"];
+          };
         niri-swallow = sessionService "Automatic terminal window swallowing" [
           (lib.getExe pkgs.python3)
           "${../../../../../../user/wrapped/niri/scripts/niri-swallow.py}"
@@ -69,11 +89,33 @@
         ];
       }
       // lib.optionalAttrs (barPackage != null) {
-        waybar = sessionService "Waybar status bar" [(lib.getExe barPackage)];
+        ${bar.name} =
+          sessionService "Desktop status bar (${bar.name})" [(lib.getExe barPackage)]
+          // lib.optionalAttrs (bar.name == "i3bar-river") {
+            after = ["niri.service" "dunst.service"];
+          };
       }
       // lib.optionalAttrs (!integrated) {
         swaybg = sessionService "Wayland background" [(lib.getExe pkgs.swaybg) "-i" "${../../../../../../user/assets/wallpaper.png}" "-m" "fill"];
-        dunst = sessionService "Dunst notification daemon" [(lib.getExe pkgs.configured.dunst)];
+        dunst = lib.recursiveUpdate (sessionService "Dunst notification daemon" [(lib.getExe dunst)]) {
+          after = ["niri.service" "dbus.socket"];
+          requires = ["dbus.socket"];
+          serviceConfig = {
+            Type = "dbus";
+            BusName = "org.freedesktop.Notifications";
+          };
+        };
+        niri-idle = sessionService "Niri idle and sleep locking" [
+          (lib.getExe pkgs.swayidle)
+          "-w"
+          "timeout"
+          "600"
+          (lib.escapeShellArgs lock)
+          "before-sleep"
+          (lib.escapeShellArgs lock)
+          "lock"
+          (lib.escapeShellArgs lock)
+        ];
       };
   };
 }

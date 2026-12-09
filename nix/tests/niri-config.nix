@@ -68,16 +68,25 @@
     };
   };
   integratedModel = model.mkModel context;
-  bindCommand = combo: let
-    bind = lib.findFirst (bind: bind.combo == combo) (throw "Missing test binding ${combo}") integratedModel.binds;
-  in
-    (builtins.head bind.actions).argv;
+  standaloneContext =
+    context
+    // {
+      integrated = false;
+      deps =
+        context.deps
+        // {
+          swaylock = ["/swaylock"];
+          dunstctl = ["/dunstctl"];
+          playerctl = ["/playerctl"];
+        };
+    };
+  standaloneModel = model.mkModel standaloneContext;
+  binding = model': combo:
+    lib.findFirst (bind: bind.combo == combo) (throw "Missing test binding ${combo}") model'.binds;
+  bindCommand = combo: (builtins.head (binding integratedModel combo).actions).argv;
+  standaloneCommand = combo: (builtins.head (binding standaloneModel combo).actions).argv;
   terminalPattern = appId: let
-    standalone = model.mkModel (context
-      // {
-        integrated = false;
-        terminalAppId = appId;
-      });
+    standalone = model.mkModel (standaloneContext // {terminalAppId = appId;});
     rule = builtins.head standalone.windowRules;
   in
     (builtins.head rule.matches).appId;
@@ -122,6 +131,15 @@ in
   assert bindCommand "Mod+R" == boundaryCommand;
   assert bindCommand "Mod+Space" == boundaryCommand;
   assert bindCommand "Mod+V" == clipboardCommand;
+  assert standaloneCommand "Mod+Space" == boundaryCommand;
+  assert standaloneCommand "Mod+Ctrl+L" == ["/swaylock"];
+  assert standaloneCommand "Mod+N" == ["/dunstctl" "history-pop"];
+  assert standaloneCommand "Mod+Shift+N" == ["/dunstctl" "set-paused" "toggle"];
+  assert (builtins.head (binding standaloneModel "Mod+Shift+E").actions).name == "quit";
+  assert (builtins.head (binding standaloneModel "Mod+Ctrl+Comma").actions).name == "move-workspace-to-monitor-left";
+  assert (builtins.head (binding standaloneModel "Mod+Ctrl+Period").actions).name == "move-workspace-to-monitor-right";
+  assert (binding standaloneModel "XF86AudioMute").options.repeat == false;
+  assert (binding standaloneModel "XF86AudioRaiseVolume").options."allow-when-locked";
   assert bindCommand "Mod+N" == [(lib.getExe pkgs.noctalia) "msg" "panel-toggle" "control-center" "notifications"];
   assert lib.all (
     clipboard:

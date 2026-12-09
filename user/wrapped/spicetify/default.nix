@@ -23,9 +23,7 @@ in
         ];
         theme = spicePkgs.themes.text;
       };
-      # Stable pairs a newer Spotify with an older spicetify-cli, and the
-      # result cannot load the library or play. Unstable keeps them in step.
-      spicetify = inputs.spicetify.lib.mkSpicetify pkgs.unstable cfg;
+      spicetify = inputs.spicetify.lib.mkSpicetify pkgs cfg;
     in rec {
       app.package = spicetify;
       flatpak.appId = "dev.spicetify.Spicetify";
@@ -42,7 +40,7 @@ in
         "${flatpak.appId}" = "own";
         "org.mpris.MediaPlayer2.spotify" = "own"; # Spotify exits if it cannot own this name.
         "org.freedesktop.DBus" = "talk";
-		"com.spotify.Client" = "own";
+        "com.spotify.Client" = "own";
         "org.gtk.vfs.*" = "talk";
         "ca.desrt.dconf" = "talk";
         "org.freedesktop.portal.Desktop" = "talk";
@@ -105,7 +103,7 @@ in
           dev = ["/dev"];
         };
 
-		tmpfs = ["/tmp"];
+        tmpfs = ["/tmp"];
         env = {
           # Spotify's CEF needs XWayland in the dwl session.
           NIXOS_OZONE_WL = "q)";
