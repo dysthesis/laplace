@@ -67,6 +67,7 @@
     laplace.display.checkCommands = [
       ''
         ${lib.getExe niri} validate
+        test -x ${lib.getExe niri.sidebar}
         test -x ${lib.escapeShellArg (builtins.head terminal.launch)}
         test -x ${polkit}
         ${lib.optionalString (barPackage != null) "test -x ${lib.getExe barPackage}"}
@@ -96,6 +97,9 @@
           "${../../../../../../user/wrapped/niri/scripts/niri-swallow.py}"
           terminal.appId
         ];
+        niri-sidebar =
+          sessionService "Niri floating sidebar listener" [(lib.getExe niri.sidebar) "listen"]
+          // {requisite = ["niri.service"];};
       }
       // lib.optionalAttrs (barPackage != null) {
         ${bar.name} =

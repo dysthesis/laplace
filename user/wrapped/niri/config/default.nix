@@ -7,6 +7,7 @@
   integrated,
   shellCommand,
   lockCommand,
+  sidebar,
   ...
 }: let
   model = import ./model.nix {inherit lib;};
@@ -21,6 +22,7 @@
       {
         terminal = terminal.launch;
         launcher = launcher.open;
+        sidebar = [(lib.getExe sidebar)];
         brightnessctl = [(lib.getExe pkgs.brightnessctl)];
         wpctl = [(lib.getExe' pkgs.wireplumber "wpctl")];
         xwaylandSatellite = lib.getExe pkgs.xwayland-satellite;

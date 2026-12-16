@@ -1,0 +1,18 @@
+[geometry]
+gap = 10
+height = 300
+width = 416
+
+[interaction]
+# Reveal a focused window in place: width + right margin.
+focus_peek = 428
+# Niri 26.04 keeps up to 75 logical pixels of a floating window on screen.
+peek = 75
+position = "right"
+sticky = false
+
+[margins]
+# Upstream uses output height, but Niri offsets fixed Y from the work area.
+# Leave room for the top Noctalia/i3bar or the bottom Waybar.
+bottom = 54
+right = 12

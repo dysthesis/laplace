@@ -13,6 +13,8 @@ lib.genAttrs [
   "immich"
   "minecraft"
   "music"
+  "suwayomi"
+  "transmission"
   "observability"
   "uptime-kuma"
   "ntfy"

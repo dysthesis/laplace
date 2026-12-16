@@ -19,7 +19,7 @@ in
 
     cargoDeps = rustPlatform.fetchCargoVendor {
       inherit (finalAttrs) pname version src;
-      hash = "sha256-kaFUHCUigzdZnmo46hUIgndZiqQpJ4r3grDWLCDUodQ=";
+      hash = "sha256-F0eNPLA6d87nNi8iU73Yt+AU5r6xlcBMeyB0yJtiZVQ=";
     };
 
     postPatch = ''

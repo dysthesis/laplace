@@ -31,7 +31,8 @@ in {
       ++ map (target: flow (role "phone") (role target) ["*"]) ["apps" "photos" "dns" "monitor" "game"]
       ++ [((flow (role "phone") (role "exit") ["*"]) // {forwarding = true;})];
     serviceGrants =
-      https (role "owner-device") ["music"]
+      grants (role "owner-device") "music" ["https" "request"]
+      ++ https (role "owner-device") ["suwayomi" "transmission"]
       ++ grants {knownNodes = true;} "adguardhome" ["dns" "dns-tcp"]
       ++ lib.concatMap (source: https (role source) ["beszel-hub"]) ["infra" "exit" "workstation"]
       ++ https (role "workstation") (["observability" "immich" "adguardhome" "uptime-kuma" "ntfy"] ++ applications)
@@ -39,7 +40,7 @@ in {
       ++ https (service "observability") ["ntfy" "uptime-kuma"]
       ++ https (service "uptime-kuma") (["observability" "beszel-hub" "immich" "adguardhome"] ++ applications)
       ++ grants (service "uptime-kuma") "minecraft" ["game"]
-      ++ https (role "reader") ["karakeep" "miniflux"]
+      ++ https (role "reader") ["karakeep" "miniflux" "suwayomi"]
       ++ grants (role "reader") "miniflux" ["direct"]
       ++ https (role "phone") ["observability" "uptime-kuma" "ntfy"]
       ++ grants (role "sync") "syncthing-server" ["transfer" "transfer-quic"]

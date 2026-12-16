@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  cluster,
   nixosConfigurations,
 }: let
   components = lib.components;
@@ -55,7 +56,7 @@
   rejected = host: !(builtins.tryEval (builtins.deepSeq host.config.laplace.desktop true)).success;
   managedUnits = host:
     lib.filter
-    (name: builtins.elem name ["niri-idle" "niri-lock" "niri-swallow" "noctalia" "vicinae" "polkit-gnome" "swaybg" "waybar" "i3bar-river" "dunst"])
+    (name: builtins.elem name ["niri-idle" "niri-lock" "niri-sidebar" "niri-swallow" "noctalia" "vicinae" "polkit-gnome" "swaybg" "waybar" "i3bar-river" "dunst"])
     (builtins.attrNames host.config.systemd.user.services);
   noNiri = host:
     !host.config.programs.niri.enable
@@ -65,6 +66,39 @@
   variants = {inherit standalone externalBar empty sway;};
 in {
   fuzzel-terminal = import ./fuzzel-terminal.nix {inherit pkgs lib;};
+
+  desktop-torrents = let
+    https = cluster.manifest.endpoints.transmission.https;
+    url = lib.escapeShellArg "https://${https.domain}:${toString https.port}/transmission/";
+    hasTorrentClient = host: let
+      inherit (host.config.environment) systemPackages;
+      inherit (host.config.xdg.mime) defaultApplications;
+      findPackage = name: lib.findSingle (package: package.name == name) null null systemPackages;
+      script = findPackage "torrents";
+      desktopItem = findPackage "torrents-add.desktop";
+      scriptLines = lib.splitString "\n" script.text;
+      desktopLines = lib.splitString "\n" desktopItem.text;
+    in
+      script
+      != null
+      && desktopItem != null
+      && builtins.elem ''exec ${host.pkgs.transmission_4}/bin/transmission-remote ${url} "$@"'' scriptLines
+      && lib.all (line: builtins.elem line desktopLines) [
+        "Exec=torrents -a %u"
+        "MimeType=x-scheme-handler/magnet;application/x-bittorrent"
+        "NoDisplay=true"
+      ]
+      && defaultApplications."x-scheme-handler/magnet" == "torrents-add.desktop"
+      && defaultApplications."application/x-bittorrent" == "torrents-add.desktop";
+    withoutTransmission = deimos.extendModules {
+      specialArgs.cluster = cluster.manifest // {endpoints = builtins.removeAttrs cluster.manifest.endpoints ["transmission"];};
+    };
+    inherit (withoutTransmission.config.xdg.mime) defaultApplications;
+  in
+    assert lib.all hasTorrentClient [deimos nixosConfigurations.phobos];
+    assert !lib.any (package: builtins.elem package.name ["torrents" "torrents-add.desktop"]) withoutTransmission.config.environment.systemPackages;
+    assert !(defaultApplications ? "x-scheme-handler/magnet") && !(defaultApplications ? "application/x-bittorrent");
+      pkgs.writeText "desktop-torrents-contract" "pass";
 
   desktop-malloc = pkgs.runCommandCC "desktop-malloc" {} ''
     cat > aligned.cc <<'CPP'
@@ -145,8 +179,8 @@ in {
     assert empty.config.xdg.portal.config.common == nixosConfigurations.phobos.config.xdg.portal.config.common;
     assert noNiri sway && managedUnits sway == [];
     assert sway.config.laplace.wm.protocol == "wayland" && !sway.config.programs.sway.enable;
-    assert managedUnits standalone == ["dunst" "niri-idle" "niri-lock" "niri-swallow" "polkit-gnome" "swaybg" "waybar"];
-    assert managedUnits deimos == ["dunst" "i3bar-river" "niri-idle" "niri-lock" "niri-swallow" "polkit-gnome" "swaybg"];
+    assert managedUnits standalone == ["dunst" "niri-idle" "niri-lock" "niri-sidebar" "niri-swallow" "polkit-gnome" "swaybg" "waybar"];
+    assert managedUnits deimos == ["dunst" "i3bar-river" "niri-idle" "niri-lock" "niri-sidebar" "niri-swallow" "polkit-gnome" "swaybg"];
     assert deimos.config.laplace.desktop.launcher.name == "fuzzel";
     assert deimos.config.systemd.user.services.i3bar-river.partOf == ["graphical-session.target"];
     assert deimos.config.systemd.user.services.i3bar-river.after == ["niri.service" "dunst.service"];
@@ -161,7 +195,20 @@ in {
     assert !deimos.config.systemd.user.services.niri-lock.restartIfChanged;
     assert deimos.config.systemd.user.services.niri-lock.partOf == ["graphical-session.target"];
     assert deimos.config.security.pam.services ? swaylock;
-    assert managedUnits externalBar == ["niri-swallow" "noctalia" "polkit-gnome" "vicinae" "waybar"];
+    assert lib.all (
+      host: let
+        listener = host.config.systemd.user.services.niri-sidebar;
+        sidebar = host.config.programs.niri.package.sidebar;
+      in
+        listener.after
+        == ["niri.service"]
+        && listener.requisite == ["niri.service"]
+        && listener.partOf == ["graphical-session.target"]
+        && listener.wantedBy == listener.partOf
+        && listener.serviceConfig.Restart == "on-failure"
+        && listener.serviceConfig.ExecStart == ''"${lib.getExe sidebar}" "listen"''
+    ) [deimos standalone externalBar nixosConfigurations.phobos];
+    assert managedUnits externalBar == ["niri-sidebar" "niri-swallow" "noctalia" "polkit-gnome" "vicinae" "waybar"];
     assert externalBar.config.systemd.user.services.vicinae.serviceConfig.KillMode == "process";
     assert externalBar.config.systemd.user.services.noctalia.partOf == ["graphical-session.target"];
     assert !externalBar.config.systemd.user.services.niri.enableDefaultPath;

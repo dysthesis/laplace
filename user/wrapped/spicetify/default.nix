@@ -16,13 +16,17 @@ in
       envSuffix = envKey: suffix: sloth.concat' (sloth.env envKey) suffix;
       cfg = let
         spicePkgs = inputs.spicetify.legacyPackages.${pkgs.stdenv.system};
-      in {
-        enabledExtensions = with spicePkgs.extensions; [
-          keyboardShortcut
-          oneko
-        ];
-        theme = spicePkgs.themes.text;
-      };
+      in
+        {
+          enabledExtensions = with spicePkgs.extensions; [
+            keyboardShortcut
+            oneko
+          ];
+        }
+        // import ./theme.nix {
+          inherit lib;
+          textTheme = spicePkgs.themes.text;
+        };
       spicetify = inputs.spicetify.lib.mkSpicetify pkgs cfg;
     in rec {
       app.package = spicetify;

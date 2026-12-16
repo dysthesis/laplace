@@ -57,7 +57,7 @@
       tmux = callPackage ./tmux {inherit inputs pkgs;};
       jjui = callPackage ./jjui {
         inherit lib pkgs jujutsu;
-        inherit (pkgs) jjui;
+        inherit (pkgs.unstable) jjui;
       };
       wezterm = callPackage ./wezterm {
         inherit lib pkgs;

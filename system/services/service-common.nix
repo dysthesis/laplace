@@ -57,6 +57,28 @@
       shared = "caddy";
     };
   };
+  # A shared HTTPS port cannot enforce hostname-specific tailnet grants.
+  httpsSourceIPs = cluster: service: let
+    endpoint = cluster.endpoints.${service}.https;
+    connections = lib.filter (c:
+      c.owner
+      == service
+      && c.destinationNodes == [endpoint.host]
+      && c.ports == ["tcp/${toString endpoint.port}"])
+    cluster.network.connections;
+    sources = lib.unique (lib.concatMap (c: c.sourceNodes) connections);
+  in
+    lib.concatMap (name: with cluster.nodes.${name}; [ip ip6]) sources;
+  # Caddy must use the socket peer address, not client-supplied headers.
+  denyOtherHTTPSClients = cluster: service: let
+    ips = httpsSourceIPs cluster service;
+  in
+    if ips == []
+    then "respond 403"
+    else ''
+      @denied not remote_ip ${lib.concatStringsSep " " ips}
+      respond @denied 403
+    '';
   postgresEndpoint = instance: {
     host = instance.host;
     protocol = "tcp";

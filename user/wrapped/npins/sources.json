@@ -27,10 +27,10 @@
       "version_upper_bound": null,
       "release_prefix": null,
       "submodules": false,
-      "version": "v0.3.0",
-      "revision": "cb776c58c847ba0a08d773f2b1daa3bdebdf40c2",
-      "url": "https://api.github.com/repos/dhth/bmm/tarball/refs/tags/v0.3.0",
-      "hash": "sha256-sfAUvvZ/LKOXfnA0PB3LRbPHYoA+FJV4frYU+BpC6WI="
+      "version": "v0.3.1",
+      "revision": "ce67345e3e69aebf20df13959b257065b9ddb3be",
+      "url": "https://api.github.com/repos/dhth/bmm/tarball/refs/tags/v0.3.1",
+      "hash": "sha256-SASf13BFNz4ZlKJJk6O/Euv+wA26ov0QKsaEKRc24d0="
     },
     "headroom": {
       "type": "GitRelease",
@@ -43,10 +43,10 @@
       "version_upper_bound": null,
       "release_prefix": null,
       "submodules": false,
-      "version": "v0.45.0",
-      "revision": "ce0460cfa8598dc939243dbc7aec4b2d35f4e44a",
-      "url": "https://api.github.com/repos/headroomlabs-ai/headroom/tarball/refs/tags/v0.45.0",
-      "hash": "sha256-F6EY93xTo/VjMW3SAT1LOqBjMTHBZp4GcnO/Wqe1VQs="
+      "version": "v0.46.0",
+      "revision": "af9f752c802aa9f249aa5be89e10f3f6bccb5623",
+      "url": "https://api.github.com/repos/headroomlabs-ai/headroom/tarball/refs/tags/v0.46.0",
+      "hash": "sha256-qECM4aUQc9BS2hzwt5oXf9nyNccXfd9y3UmNSD64Z2g="
     },
     "open-code-review": {
       "type": "GitRelease",
@@ -59,10 +59,10 @@
       "version_upper_bound": null,
       "release_prefix": null,
       "submodules": false,
-      "version": "v1.14.4",
-      "revision": "f73addb621d6e64da9ee852c2499bcd82eaa2214",
-      "url": "https://api.github.com/repos/alibaba/open-code-review/tarball/refs/tags/v1.14.4",
-      "hash": "sha256-8Se1l4LO8V3Q0qj6UwiuHyT+vK48Zc9EV6gg6fkTGJg="
+      "version": "v1.14.12",
+      "revision": "e7006ca2725b2ab580fbcfab4b394730f616fefa",
+      "url": "https://api.github.com/repos/alibaba/open-code-review/tarball/refs/tags/v1.14.12",
+      "hash": "sha256-lvMHRoLg6f/cYW2KpzwitFb4i96WuL6dt15SvydxINY="
     },
     "subtui": {
       "type": "GitRelease",
@@ -75,10 +75,10 @@
       "version_upper_bound": null,
       "release_prefix": null,
       "submodules": false,
-      "version": "v2.14.3",
-      "revision": "e5702ad05c62aa9db2e5a2979caa4958edccac35",
-      "url": "https://api.github.com/repos/MattiaPun/subtui/tarball/refs/tags/v2.14.3",
-      "hash": "sha256-LuiWdTfuUsIPV3RhMup6XegZaATFko8cIPI0Xe/O2Sc="
+      "version": "v2.15.0",
+      "revision": "a31f2dde9da7b4fc05ca939da624da6a20d1879d",
+      "url": "https://api.github.com/repos/MattiaPun/subtui/tarball/refs/tags/v2.15.0",
+      "hash": "sha256-nTu8ucld8rDa3WP4eqkkOe3diNzs7MY90QRKl3Kmm0E="
     }
   },
   "version": 8

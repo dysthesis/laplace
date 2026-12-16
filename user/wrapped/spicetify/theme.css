@@ -1,0 +1,289 @@
+/* Match Foot's default 9.5 pt text, 1.5 line height and 10 px padding. */
+:root {
+    --font-family: "IosevkaCadmus Nerd Font", monospace;
+    --font-family-header: var(--font-family);
+    --font-size: 13px;
+    --font-weight: 500;
+    --line-height: 1.5;
+    --font-size-lyrics: 16px;
+    --font-size-multiplier-header: 1.85;
+    --display-spicetify-banner-ascii: none;
+    --border-transition: none;
+    --laplace-gutter: 10px;
+}
+
+::selection {
+    color: var(--spice-main);
+    background: var(--spice-accent);
+}
+
+.Root__top-container {
+    --panel-gap: var(--laplace-gutter) !important;
+}
+
+.Root__globalNav {
+    padding: 6px var(--laplace-gutter) !important;
+}
+
+.Root__globalNav :is(.main-globalNav-navLink, .main-userWidget-box) {
+    background-color: transparent;
+}
+
+.Root__globalNav :is(.main-globalNav-navLink, .main-userWidget-box):hover {
+    background-color: var(--spice-border-inactive);
+}
+
+.main-yourLibraryX-libraryRootlist {
+    padding-inline: var(--laplace-gutter);
+}
+
+.main-entityHeader-title h1,
+.main-entityHeader-title span {
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    letter-spacing: normal;
+}
+
+/* Black canvas, raised chrome. Blue marks focus or selection, not hover. */
+:is(.Root__globalNav, .main-nowPlayingBar-container, [data-testid="now-playing-bar"]) {
+    background-color: var(--spice-surface);
+}
+
+:is(.Root__globalNav, .main-yourLibraryX-entryPoints, .Root__main-view,
+    .main-nowPlayingBar-container, [data-testid="now-playing-bar"],
+    .Root__right-sidebar:has(aside:not(:empty))):hover {
+    border-color: var(--spice-border-inactive);
+}
+
+:is(.Root__globalNav, .Root__main-view, .main-nowPlayingBar-container,
+    [data-testid="now-playing-bar"], .Root__right-sidebar:has(aside:not(:empty))):hover::before,
+.Root__nav-bar .main-yourLibraryX-entryPoints:hover::before {
+    color: var(--spice-header);
+}
+
+.Root__globalNav::before,
+:is(.main-nowPlayingBar-container, [data-testid="now-playing-bar"])::before {
+    background: var(--spice-surface);
+}
+
+.main-contextMenu-menu,
+.tippy-box,
+#context-menu > ul,
+#context-menu > form,
+#context-menu div > ul {
+    background-color: var(--spice-popup);
+    border-color: var(--spice-border-inactive);
+}
+
+.main-contextMenu-menuItemButton[role="menuitemradio"][aria-checked="true"] {
+    color: var(--spice-accent);
+}
+
+.main-globalNav-searchContainer form .main-topBar-searchBar,
+.x-searchInput-searchInputInput {
+    background-color: var(--spice-inset);
+}
+
+.Root__top-container :is(button, a, input, select, [role="slider"]):focus-visible,
+.main-contextMenu-menuItemButton:focus-visible {
+    outline: 1px solid var(--spice-border-active);
+    outline-offset: -1px;
+}
+
+.main-trackList-trackListRow {
+    border-radius: 0;
+}
+
+.main-trackList-trackListRow:hover {
+    background-color: var(--spice-surface) !important;
+}
+
+html:not(.no-focus-outline) .main-trackList-trackListRow:focus-within {
+    border-color: var(--spice-accent);
+}
+
+.main-trackList-trackListRow.main-trackList-selected {
+    box-shadow: inset 2px 0 var(--spice-accent);
+}
+
+/* Text scales primary actions to half size, leaving a tiny target on screen. */
+:is(.main-actionBar-ActionBar, .main-topBar-topbarContent)
+button:is([class*="button-primary"], [data-encore-id="buttonPrimary"]),
+:is(.main-actionBar-ActionBar, .main-topBar-topbarContent)
+button:is([class*="button-primary"], [data-encore-id="buttonPrimary"]):hover {
+    transform: scale(0.8) !important;
+}
+
+/* Keep inactive lyrics readable instead of fading the whole line. */
+.lyrics-lyricsContent-lyric,
+.lyrics-lyricsContent-lyric:is(.lyrics-lyricsContent-previous, .lyrics-lyricsContent-highlight) {
+    opacity: 1;
+}
+
+.lyrics-lyricsContent-lyric.lyrics-lyricsContent-active:not(:empty) {
+    background-color: var(--spice-highlight);
+}
+
+/* Quick Search follows Fuzzel. Scope to the combobox, not every Spotify modal. */
+.GenericModal__overlay:has([data-testid="search-modal-input"]) {
+    --laplace-search-top: clamp(24px, 14vh, 140px);
+    align-items: flex-start;
+    padding-top: var(--laplace-search-top);
+}
+
+.GenericModal__overlay > div:has([data-testid="search-modal-input"]) {
+    width: min(560px, calc(100vw - 2 * var(--laplace-gutter)));
+    background: var(--spice-popup);
+    box-shadow: none;
+}
+
+.GenericModal__overlay > div:has([data-testid="search-modal-input"])::before {
+    content: "Search";
+    background: var(--spice-popup);
+    pointer-events: none;
+}
+
+.GenericModal__overlay > div > div:has(> div > div > [data-testid="search-modal-input"]) {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    max-height: calc(100vh - var(--laplace-search-top) - var(--laplace-gutter) - 2px);
+}
+
+.GenericModal__overlay div:has(> div > [data-testid="search-modal-input"]) {
+    flex-shrink: 0;
+    padding: var(--laplace-gutter);
+    background: var(--spice-popup);
+    border-radius: 0;
+}
+
+.GenericModal__overlay div:has(> [data-testid="search-modal-input"]) {
+    height: 36px;
+    padding-inline: var(--laplace-gutter);
+    background: var(--spice-inset);
+    border: 1px solid var(--spice-border-inactive);
+    border-radius: 0;
+}
+
+.GenericModal__overlay div:has(> [data-testid="search-modal-input"]):focus-within {
+    border-color: var(--spice-accent);
+}
+
+.GenericModal__overlay div:has(> [data-testid="search-modal-input"]) > svg {
+    color: var(--spice-accent);
+    flex-shrink: 0;
+}
+
+[data-testid="search-modal-input"] {
+    color: var(--spice-text) !important;
+    caret-color: var(--spice-text);
+    outline: none; /* The field wrapper draws the focus outline. */
+}
+
+/* The no-results view echoes the full query. Keep even unbroken text inside. */
+.GenericModal__overlay > div > div:has(> div > div > [data-testid="search-modal-input"]) > div:has(> h1) {
+    height: auto;
+    padding: var(--laplace-gutter);
+    background: var(--spice-popup);
+    border-radius: 0;
+    overflow: auto;
+}
+
+.GenericModal__overlay > div > div:has(> div > div > [data-testid="search-modal-input"]) > div > h1 {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+}
+
+[data-testid="search-modal-results"] {
+    min-height: 0;
+    padding: 0 var(--laplace-gutter) var(--laplace-gutter);
+    background: var(--spice-popup);
+    border-radius: 0;
+}
+
+[data-testid="search-modal-results"] [role="option"] {
+    height: 48px;
+    gap: var(--laplace-gutter);
+    padding-inline: var(--laplace-gutter);
+    border-radius: 0;
+    animation: none;
+}
+
+[data-testid="search-modal-results"] [role="option"][aria-selected="true"] {
+    background: var(--spice-highlight);
+    box-shadow: inset 2px 0 var(--spice-accent);
+}
+
+.GenericModal__overlay > div > div:has(> div > div > [data-testid="search-modal-input"]) > div:has(> p > kbd) {
+    order: 1;
+    flex-wrap: wrap;
+    padding: 6px var(--laplace-gutter);
+    background: var(--spice-inset);
+    border-top: 1px solid var(--spice-border-inactive);
+}
+
+@media (max-height: 280px) {
+    .GenericModal__overlay > div > div:has(> div > div > [data-testid="search-modal-input"]) > div:has(> p > kbd) {
+        display: none; /* Keep room for results. The shortcuts still work. */
+    }
+}
+
+/* The playback strip reads like a status bar. Keep Text's seek hit area. */
+:is(.main-nowPlayingBar-container, [data-testid="now-playing-bar"])
+:is(.player-controls__buttons, [data-testid="general-controls"], .main-nowPlayingBar-extraControls) {
+    opacity: 1;
+}
+
+/* Use Spotify's icons when present. Text's glyph substitutions depend on
+   particular SVG paths and hide newer controls that do not match them. */
+:is(.main-nowPlayingBar-container, [data-testid="now-playing-bar"])
+:is(.player-controls__buttons, [data-testid="general-controls"]) button svg {
+    display: inline-block !important;
+}
+
+:is(.main-nowPlayingBar-container, [data-testid="now-playing-bar"])
+:is(.player-controls__buttons, [data-testid="general-controls"])
+button:has(svg)::before,
+:is(.main-nowPlayingBar-container, [data-testid="now-playing-bar"])
+:is(.player-controls__buttons, [data-testid="general-controls"])
+button:has(svg) span::after {
+    content: none !important;
+}
+
+.Root__top-container
+:is(.main-nowPlayingBar-container, [data-testid="now-playing-bar"])
+:is(.playback-bar, [data-testid="player-controls"] > div:has(> [data-testid="playback-position"])) {
+    justify-content: space-between !important;
+    padding-inline: 4px;
+}
+
+.Root__top-container
+:is(.main-nowPlayingBar-container, [data-testid="now-playing-bar"])
+:is(.playback-bar, [data-testid="player-controls"] > div:has(> [data-testid="playback-position"]))
+> div:has(> [data-testid="playback-progressbar"]) {
+    left: 9ch !important;
+    width: calc(100% - 18ch) !important;
+}
+
+.Root__top-container
+:is(.main-nowPlayingBar-container, [data-testid="now-playing-bar"])
+:is(.playback-bar__progress-time-elapsed, [data-testid="playback-position"],
+    .main-playbackBarRemainingTime-container, [data-testid="playback-duration"]) {
+    /* Some player layouts normally give the end timer the full grid cell. */
+    width: max-content;
+    white-space: nowrap;
+    color: var(--spice-subtext);
+    mix-blend-mode: normal;
+    padding-top: 0;
+}
+
+:is(.playback-bar__progress-time-elapsed, [data-testid="playback-position"])::after {
+    content: none;
+}
+
+.Root__top-container
+:is(.main-nowPlayingBar-container, [data-testid="now-playing-bar"])
+:is(.playback-bar, [data-testid="player-controls"] > div:has(> [data-testid="playback-position"]))
+[data-testid="progress-bar"] {
+    --progress-bar-height: 4px !important;
+}

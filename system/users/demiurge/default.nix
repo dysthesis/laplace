@@ -148,7 +148,7 @@ in {
           mpv
           neomutt
           vesktop
-		  spicetify
+          (defaultPkg "sonora")
           zen
         ];
 

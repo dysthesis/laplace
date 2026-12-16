@@ -27,7 +27,7 @@ work when the base declaration supplies the required fields.
 | Authority                                                              | Owns                                                                                                                                                                                           |
 | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `cluster/machines.nix`                                                 | Managed host class, platform, LAN/deployment address, trust/storage capabilities, explicit Tailnet identity, node telemetry/Beszel participation; separate external peers and guest membership |
-| `cluster/personal-services.nix`, `cluster/infrastructure-services.nix` | All 20 deployed singleton declarations and their typed site settings                                                                                                                           |
+| `cluster/personal-services.nix`, `cluster/infrastructure-services.nix` | Deployed singleton declarations and their typed site settings                                                                                                                                  |
 | `cluster/access.nix`                                                   | Service endpoint grants and intentional whole-node/exit flows                                                                                                                                  |
 | `system/services/<name>/cluster.nix`                                   | Settings schema, endpoint/resource metadata, dependencies and complete per-host/cross-host contribution                                                                                        |
 | `hosts/<machine>`                                                      | Interfaces/VLANs/gateways, hardware/disks/VM sizing, secret identities for node writers, local resolver choices, shared Caddy/TLS facilities and network roles                                 |
@@ -35,9 +35,10 @@ work when the base declaration supplies the required fields.
 
 The catalogue includes Miniflux, NocoDB, Altero, SilverBullet, Vikunja, Radicale,
 Karakeep, Beszel hub, Syncthing server, LiveSync, Immich, Minecraft, the music
-pipeline, observability, Uptime Kuma, ntfy, AdGuard Home, Forgejo, Forgejo runner,
-and Headscale. Syncthing/LiveSync and Kuma/ntfy are independent instances. Music
-is the existing localhost-coupled media pipeline, not independently movable apps.
+pipeline, Suwayomi, Transmission, observability, Uptime Kuma, ntfy, AdGuard Home,
+Forgejo, Forgejo runner, and Headscale. Syncthing/LiveSync and Kuma/ntfy are
+independent instances. Music is the existing localhost-coupled media pipeline,
+not independently movable apps.
 
 Dormant AFFiNE, Cloudflared, Headplane, LLM, Radicle, SearxNG and Taskchampion
 implementations are not activated or registered by scanning directories. Deimos's
@@ -110,10 +111,6 @@ The new receiver keeps its node identity but omits TLS client credentials from
 local HTTP transports. Shared Caddy activation and Cloudflare credentials remain
 machine-owned when observability moves or is disabled. Optional Minecraft
 monitoring disappears when Minecraft is disabled.
-
-The music recipe reconciles qBittorrent's owned host allowlist before startup when
-its domain changes; generated credentials and other mutable profile settings stay
-untouched.
 
 Forgejo runner startup reconciles `.runner.address` to the selected Forgejo
 endpoint without re-registering or replacing its ID, UUID or durable token.

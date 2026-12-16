@@ -13,7 +13,8 @@ in
     pname = "open-code-review";
     version = lib.removePrefix "v" pin.version;
     src = pin.outPath;
-    vendorHash = "sha256-60Z3sPZEW4ELAS5KjtJZ9QaR5oekmnqe1PSLz7hOwkY=";
+    vendorHash = "sha256-u5X+xLh4TGZgn2ZgyMqXZcdquNPxvV7+zpU+RseyR/w=";
+
 
     subPackages = ["cmd/opencodereview"];
     env.CGO_ENABLED = "0";

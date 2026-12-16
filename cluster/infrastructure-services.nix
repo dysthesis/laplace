@@ -7,6 +7,14 @@
         sopsFile = ../system/secrets/apollo.yaml;
       };
     };
+    suwayomi = {
+      host = "apollo";
+      settings.domain = "manga.dysthesis.com";
+    };
+    transmission = {
+      host = "apollo";
+      settings.domain = "torrents.dysthesis.com";
+    };
     forgejo = {
       host = "hephaestus";
       settings = {

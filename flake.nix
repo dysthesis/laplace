@@ -191,6 +191,9 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
-    spicetify.url = "github:Gerg-L/spicetify-nix";
+    sonora = {
+      url = "github:sonorahq/sonora";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
   };
 }

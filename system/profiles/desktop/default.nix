@@ -1,5 +1,6 @@
 {
   lib,
+  cluster,
   config,
   pkgs,
   inputs,
@@ -15,6 +16,23 @@
     || gnomeCfg.flashback.customSessions != [];
 
   browser = ["zen"];
+
+  torrentsEndpoint = cluster.endpoints.transmission.https or null;
+  torrents = pkgs.writeShellApplication {
+    name = "torrents";
+    text = ''
+      exec ${pkgs.transmission_4}/bin/transmission-remote ${lib.escapeShellArg "https://${torrentsEndpoint.domain}:${toString torrentsEndpoint.port}/transmission/"} "$@"
+    '';
+  };
+  torrentsMimeTypes = ["x-scheme-handler/magnet" "application/x-bittorrent"];
+  torrentsDesktopId = "torrents-add";
+  torrentsDesktopItem = pkgs.makeDesktopItem {
+    name = torrentsDesktopId;
+    desktopName = "Add torrent to Apollo";
+    exec = "torrents -a %u";
+    mimeTypes = torrentsMimeTypes;
+    noDisplay = true;
+  };
 
   xdgAssociations = type: program: list:
     builtins.listToAttrs (
@@ -50,12 +68,12 @@
       "text/html" = browser;
       "text/plain" = ["Helix"];
       "inode/directory" = ["yazi"];
-      "x-scheme-handler/magnet" = ["transmission-gtk"];
       # The full entry is org.telegram.desktop.desktop.
       "x-scheme-handler/tg" = ["org.telegram.desktop"];
       "x-scheme-handler/tonsite" = ["org.telegram.desktop"];
     }
     // browserTypes
+    // lib.optionalAttrs (torrentsEndpoint != null) (lib.genAttrs torrentsMimeTypes (_: [torrentsDesktopId]))
   );
 in {
   config = mkIf (elem "desktop" cfg) {
@@ -197,7 +215,7 @@ in {
           mkIf (!gnomeOwnsSchemas)
           "${gsettingsOverrides}/share/gsettings-schemas/nixos-gsettings-overrides/glib-2.0/schemas";
       };
-      systemPackages = with pkgs; [xdg-utils gsettings-desktop-schemas pam_u2f];
+      systemPackages = [pkgs.xdg-utils pkgs.gsettings-desktop-schemas pkgs.pam_u2f] ++ lib.optionals (torrentsEndpoint != null) [torrents torrentsDesktopItem];
     };
     security = {
       # Use the Chromium sandbox for Electron applications.

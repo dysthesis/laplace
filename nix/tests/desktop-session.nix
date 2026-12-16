@@ -115,7 +115,7 @@ in
       from PIL import Image
 
       q = shlex.quote
-      units = ["niri", "niri-swallow", "noctalia", "vicinae", "polkit-gnome", "waybar"]
+      units = ["niri", "niri-sidebar", "niri-swallow", "noctalia", "vicinae", "polkit-gnome", "waybar"]
       session_environment: dict[str, str] = {}
       noctalia_command = ${builtins.toJSON nodes.machine.systemd.user.services.noctalia.serviceConfig.ExecStart}
       user_prefix = (

@@ -9,6 +9,8 @@
     patches = (old.patches or []) ++ [./niri-workspaces.patch ./session-recovery.patch];
   });
 
+  sidebar = lib.getExe (import ../niri/sidebar {inherit pkgs lib;});
+
   # Launch applications through the compositor so they survive a bar restart.
   spawn = argv: lib.escapeShellArgs ([(lib.getExe pkgs.unstable.niri) "msg" "action" "spawn" "--"] ++ argv);
   statusConfig = pkgs.writers.writeTOML "i3status-rust.toml" {
@@ -40,6 +42,29 @@
           }
         ];
       }
+      {
+        block = "custom";
+        # Read session state so changes from Niri shortcuts appear in the bar too.
+        interval = 3;
+        command = lib.escapeShellArgs [sidebar "bar-status"];
+        shell = lib.getExe pkgs.bash;
+        json = true;
+        click = [
+          {
+            button = "left";
+            cmd = lib.escapeShellArgs [sidebar "toggle-visibility"];
+            sync = true;
+            update = true;
+          }
+          {
+            button = "right";
+            cmd = lib.escapeShellArgs [sidebar "toggle-window"];
+            sync = true;
+            update = true;
+          }
+        ];
+      }
+
       {
         block = "net";
         interval = 5;

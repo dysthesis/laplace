@@ -82,7 +82,7 @@ in {
         (server {
           ip = "10.0.20.86";
           trust = "trusted";
-          tailnet = node "100.64.0.41" "fd7a:115c:a1e0::29" ["media"];
+          tailnet = node "100.64.0.19" "fd7a:115c:a1e0::13" ["media"];
           storage = ["media"];
         })
         // {caddy = true;};

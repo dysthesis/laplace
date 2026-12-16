@@ -11,8 +11,9 @@
   ...
 }: let
   inherit (lib.laplace.pkgs) mkWrapper;
+  sidebar = import ./sidebar {inherit pkgs lib;};
   configPath = import ./config {
-    inherit pkgs lib config terminal launcher integrated shellCommand lockCommand;
+    inherit pkgs lib config terminal launcher integrated shellCommand lockCommand sidebar;
   };
 in
   (mkWrapper pkgs niri {
@@ -45,5 +46,10 @@ in
       fi
     '';
   }).overrideAttrs (old: {
-    passthru = (old.passthru or {}) // {inherit (niri) providedSessions;};
+    passthru =
+      (old.passthru or {})
+      // {
+        inherit (niri) providedSessions;
+        inherit sidebar;
+      };
   })

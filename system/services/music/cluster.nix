@@ -1,6 +1,6 @@
 {lib}: {
   settings = import ./settings.nix {inherit lib;};
-  endpointNames = ["app" "https" "http" "flaresolverr" "prowlarr" "lidarr" "slskd" "soulseek" "qbittorrent"];
+  endpointNames = ["app" "aurral" "request" "https" "http" "flaresolverr" "prowlarr" "lidarr" "slskd" "soulseek"];
   endpoints = {instance, ...}: let
     local = port: {
       host = instance.host;
@@ -21,11 +21,12 @@
     };
   in {
     app = local 4533;
+    aurral = local 3001;
+    request = frontend 8443;
     flaresolverr = local 8191;
     prowlarr = local 9696;
     lidarr = local 8686;
     slskd = local 5030;
-    qbittorrent = local 8080;
     soulseek = {
       host = instance.host;
       protocol = "tcp";
@@ -45,9 +46,15 @@
       "/var/lib/lidarr"
       "/var/lib/slskd"
       "/var/lib/soularr"
-      "/var/lib/qBittorrent"
+      "/var/lib/aurral"
       "/var/lib/navidrome"
-      "/srv/media"
+    ]
+    ++ [
+      {
+        kind = "path";
+        value = "/srv/media";
+        shared = "apollo-media";
+      }
     ];
   validate = {
     instance,
@@ -66,7 +73,6 @@
     ["services" "prowlarr" "enable"]
     ["services" "lidarr" "enable"]
     ["services" "slskd" "enable"]
-    ["services" "qbittorrent" "enable"]
     ["services" "navidrome" "enable"]
   ];
   project = {

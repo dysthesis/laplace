@@ -1,6 +1,7 @@
 {
   cluster,
   pkgs,
+  lib,
   ...
 }: {
   networking = {
@@ -20,13 +21,16 @@
     };
   };
 
+  # A changed local include did not invalidate the cached Transmission policy.
+  security.apparmor.enableCache = lib.mkForce false;
   laplace = {
+    harden = lib.mkForce ["malloc"];
     profiles = ["proxmox"];
     proxmox = {
       cores = 4;
       memory = 4096; # MiB, for Lidarr imports and Navidrome transcoding
       balloon = 2048; # MiB. Prevent swapping with six idle daemons.
-      diskSize = "256G";
+      diskSize = "128G";
     };
 
     security = {

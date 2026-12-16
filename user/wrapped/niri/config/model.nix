@@ -22,6 +22,7 @@
   };
   noctaliaBind = combo: title: args:
     spawnBind combo title "noctalia" (["msg"] ++ args);
+  sidebarBind = combo: title: spawnBind combo title "sidebar";
   # Show key combinations without hardware labels in the overlay.
   hardwareBind = combo: repeat: args:
     (noctaliaBind combo null args)
@@ -161,7 +162,15 @@ in {
               (hardwareBind "XF86AudioPrev" false ["media" "previous"])
             ];
         };
-    binds = map (transforms.resolveBind context.deps) settings.binds;
+    sidebarBinds = [
+      (sidebarBind "Mod+B" "Sidebar: add or return focused window" ["toggle-window"])
+      (sidebarBind "Mod+Shift+B" "Sidebar: hide or show" ["toggle-visibility"])
+      (sidebarBind "Mod+Ctrl+B" "Sidebar: focus next window" ["focus" "next"])
+      (sidebarBind "Mod+Ctrl+Shift+B" "Sidebar: focus previous window" ["focus" "prev"])
+      (sidebarBind "Mod+Alt+B" "Sidebar: reverse stack" ["flip"])
+      (sidebarBind "Mod+Alt+Shift+B" "Sidebar: restack windows" ["reorder"])
+    ];
+    binds = map (transforms.resolveBind context.deps) (settings.binds ++ sidebarBinds);
     outputs = map transforms.monitorToOutput context.monitors;
   in
     transforms.validateModel {
