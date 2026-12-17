@@ -9,12 +9,7 @@
   }: let
     inherit (builtins) mapAttrs;
     lib = import ./nix/lib nixpkgs;
-
-    systems = [
-      "aarch64-linux"
-      "x86_64-linux"
-      "aarch64-darwin"
-    ];
+    systems = ["aarch64-linux" "x86_64-linux" "aarch64-darwin"];
 
     forAllSystems = f:
       lib.genAttrs systems (system:
@@ -26,6 +21,7 @@
     treefmt =
       forAllSystems
       (pkgs: treefmt-nix.lib.evalModule pkgs ./nix/formatters);
+
     cluster = import ./cluster {inherit lib;};
     hosts = import ./hosts {inherit self lib inputs cluster;};
     inherit (hosts) nixosConfigurations;
@@ -33,7 +29,9 @@
     mapAttrs (_: forAllSystems)
     {
       devShells = pkgs: let
-        nixpkgs-unstable = import inputs.nixpkgs-unstable {system = pkgs.stdenv.hostPlatform.system;};
+        nixpkgs-unstable =
+          import inputs.nixpkgs-unstable
+          {system = pkgs.stdenv.hostPlatform.system;};
       in {default = import ./nix/shell nixpkgs-unstable;};
 
       packages = pkgs:
@@ -41,8 +39,11 @@
         {
           linux-hardened = pkgs.linux_hardened;
         }
-        // lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-linux") {
-          linux-hardened-boot-test = import ./nix/tests/linux-hardened-boot.nix {inherit pkgs;};
+        // lib.optionalAttrs
+        (pkgs.stdenv.hostPlatform.system == "x86_64-linux") {
+          linux-hardened-boot-test =
+            import ./nix/tests/linux-hardened-boot.nix
+            {inherit pkgs;};
         };
 
       apps = pkgs:
@@ -52,13 +53,18 @@
             program = lib.getExe (import ./bench pkgs);
           };
         };
-      formatter = pkgs: treefmt.${pkgs.stdenv.hostPlatform.system}.config.build.wrapper;
+
+      formatter = pkgs:
+        treefmt.${pkgs.stdenv.hostPlatform.system}.config.build.wrapper;
+
       checks = pkgs:
         {
-          formatting = treefmt.${pkgs.stdenv.hostPlatform.system}.config.build.check self;
+          formatting =
+            treefmt.${pkgs.stdenv.hostPlatform.system}.config.build.check self;
         }
         // lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-linux")
-        (import ./nix/tests {inherit pkgs lib inputs self cluster nixosConfigurations;});
+        (import ./nix/tests
+          {inherit pkgs lib inputs self cluster nixosConfigurations;});
     }
     // {
       overlays = {
@@ -68,11 +74,14 @@
 
       inherit nixosConfigurations;
       laplace = cluster.manifest;
-      telemetryRotationPlan = import ./system/services/telemetry/rotation-plan.nix {
-        inherit lib nixosConfigurations;
-        cluster = cluster.manifest;
-        sourceRoot = ./.;
-      };
+
+      telemetryRotationPlan =
+        import
+        ./system/services/telemetry/rotation-plan.nix {
+          inherit lib nixosConfigurations;
+          cluster = cluster.manifest;
+          sourceRoot = ./.;
+        };
 
       colmena = import ./nix/deploy {
         inherit self inputs lib;
