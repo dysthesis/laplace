@@ -26,7 +26,13 @@ in {
         (server {
           ip = "10.0.20.83";
           trust = "trusted";
-          tailnet = node "100.64.0.8" "fd7a:115c:a1e0::8" ["apps" "monitor" "infra" "rss" "sync"];
+          tailnet = node "100.64.0.8" "fd7a:115c:a1e0::8" [
+            "apps"
+            "monitor"
+            "infra"
+            "rss"
+            "sync"
+          ];
         })
         // {
           telemetry = true;
@@ -61,7 +67,10 @@ in {
         (server {
           ip = "10.0.20.84";
           trust = "trusted";
-          tailnet = node "100.64.0.34" "fd7a:115c:a1e0::22" ["observability" "infra"];
+          tailnet = node "100.64.0.34" "fd7a:115c:a1e0::22" [
+            "observability"
+            "infra"
+          ];
           storage = ["observability-volumes"];
         })
         // {
@@ -72,7 +81,10 @@ in {
         (server {
           ip = "10.0.20.85";
           trust = "trusted";
-          tailnet = node "100.64.0.35" "fd7a:115c:a1e0::23" ["notifications" "infra"];
+          tailnet = node "100.64.0.35" "fd7a:115c:a1e0::23" [
+            "notifications"
+            "infra"
+          ];
         })
         // {
           telemetry = true;
@@ -143,8 +155,16 @@ in {
           beszel = "pull";
           caddy = true;
         };
-      deimos = workstation (node "100.64.0.4" "fd7a:115c:a1e0::4" ["workstation" "owner-device" "sync"]);
-      phobos = workstation (node "100.64.0.1" "fd7a:115c:a1e0::1" ["workstation" "owner-device" "sync"]);
+      deimos = workstation (node "100.64.0.4" "fd7a:115c:a1e0::4" [
+        "workstation"
+        "owner-device"
+        "sync"
+      ]);
+      phobos = workstation (node "100.64.0.1" "fd7a:115c:a1e0::1" [
+        "workstation"
+        "owner-device"
+        "sync"
+      ]);
       chaos = {
         system = "x86_64-linux";
         role = "installer";
@@ -155,7 +175,11 @@ in {
       # External peers cannot host applications.
       peers = {
         nyx = node "100.64.0.42" "fd7a:115c:a1e0::2a" ["pve"];
-        phone = node "100.64.0.40" "fd7a:115c:a1e0::28" ["phone" "owner-device" "sync"];
+        phone = node "100.64.0.40" "fd7a:115c:a1e0::28" [
+          "phone"
+          "owner-device"
+          "sync"
+        ];
         device = node "100.64.0.7" "fd7a:115c:a1e0::7" ["phone"];
         kobo = node "100.64.0.38" "fd7a:115c:a1e0::26" ["reader"];
       };

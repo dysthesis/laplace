@@ -11,8 +11,21 @@
       };
     })
     endpoints;
-  https = from: targets: lib.concatMap (target: grants from target ["https"]) targets;
-  applications = ["miniflux" "altero" "silverbullet" "vikunja" "radicale" "karakeep" "syncthing-server" "livesync"];
+  https = from: targets:
+    lib.concatMap
+    (target: grants from target ["https"])
+    targets;
+
+  applications = [
+    "miniflux"
+    "altero"
+    "silverbullet"
+    "vikunja"
+    "radicale"
+    "karakeep"
+    "syncthing-server"
+    "livesync"
+  ];
   flow = from: to: ports: {inherit from to ports;};
 in {
   laplace.tailnet = {
@@ -23,22 +36,46 @@ in {
         (flow (role "owner-device") (role "owner-device") ["*"])
         (flow (role "owner-device") {node = "loki";} ["tcp/22"])
         (flow (role "sync") (role "sync") ["tcp/22000" "udp/22000"])
-        ((flow (role "workstation") (role "exit") ["*"]) // {forwarding = true;})
+        ((flow (role "workstation") (role "exit") ["*"])
+          // {forwarding = true;})
         (flow (role "workstation") (role "pve") ["*"])
         (flow (role "workstation") (role "reader") ["*"])
         (flow (service "beszel-hub") {node = "loki";} ["tcp/45876"])
       ]
-      ++ map (target: flow (role "phone") (role target) ["*"]) ["apps" "photos" "dns" "monitor" "game"]
+      ++ map (target: flow (role "phone") (role target) ["*"]) [
+        "apps"
+        "photos"
+        "dns"
+        "monitor"
+        "game"
+      ]
       ++ [((flow (role "phone") (role "exit") ["*"]) // {forwarding = true;})];
+    # TODO: Consider turning this into a big attrset of `grants = ...`,
+    # `https = ...`, etc.
     serviceGrants =
       grants (role "owner-device") "music" ["https" "request"]
       ++ https (role "owner-device") ["suwayomi" "transmission"]
       ++ grants {knownNodes = true;} "adguardhome" ["dns" "dns-tcp"]
-      ++ lib.concatMap (source: https (role source) ["beszel-hub"]) ["infra" "exit" "workstation"]
-      ++ https (role "workstation") (["observability" "immich" "adguardhome" "uptime-kuma" "ntfy"] ++ applications)
+      ++ lib.concatMap
+      (source: https (role source) ["beszel-hub"])
+      ["infra" "exit" "workstation"]
+      ++ https (role "workstation") ([
+          "observability"
+          "immich"
+          "adguardhome"
+          "uptime-kuma"
+          "ntfy"
+        ]
+        ++ applications)
       ++ grants (role "workstation") "minecraft" ["game" "voice" "https"]
       ++ https (service "observability") ["ntfy" "uptime-kuma"]
-      ++ https (service "uptime-kuma") (["observability" "beszel-hub" "immich" "adguardhome"] ++ applications)
+      ++ https (service "uptime-kuma") ([
+          "observability"
+          "beszel-hub"
+          "immich"
+          "adguardhome"
+        ]
+        ++ applications)
       ++ grants (service "uptime-kuma") "minecraft" ["game"]
       ++ https (role "reader") ["karakeep" "miniflux" "suwayomi"]
       ++ grants (role "reader") "miniflux" ["direct"]
