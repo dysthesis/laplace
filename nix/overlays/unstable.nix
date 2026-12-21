@@ -5,6 +5,16 @@ inputs: final: _prev: {
     inherit (final) config;
     overlays = [
       (unstableFinal: unstablePrev: {
+        # MIOpen 7.2.3 and 7.2.4 use these inputs only for identical KDBs.
+        # Share fetchurl too: equal fixed outputs can have distinct .drv paths.
+        rocmPackages_7 =
+          unstablePrev.rocmPackages_7
+          // unstablePrev.rocmPackages_7.overrideScope (_: rocmPrev: {
+            miopen = rocmPrev.miopen.override {
+              inherit (final) runCommand lbzip2 fetchurl;
+            };
+          });
+
         # Remove when nixpkgs fixes OpenCode 2.2.5's frozen dependency hash.
         opencode = unstablePrev.opencode.overrideAttrs (old: {
           node_modules = old.node_modules.overrideAttrs {
