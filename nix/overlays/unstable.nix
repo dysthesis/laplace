@@ -10,9 +10,18 @@ inputs: final: _prev: {
         rocmPackages_7 =
           unstablePrev.rocmPackages_7
           // unstablePrev.rocmPackages_7.overrideScope (_: rocmPrev: {
-            miopen = rocmPrev.miopen.override {
-              inherit (final) runCommand lbzip2 fetchurl;
-            };
+            miopen =
+              (rocmPrev.miopen.override {
+                inherit (final) runCommand lbzip2 fetchurl;
+              }).overrideAttrs (old: {
+                postInstall =
+                  (old.postInstall or "")
+                  + import ../lib/deduplicate-data.nix {
+                    directory = "share/miopen/db";
+                    maxDepth = 1;
+                    pattern = "./*.txt";
+                  };
+              });
           });
 
         # Remove when nixpkgs fixes OpenCode 2.2.5's frozen dependency hash.
