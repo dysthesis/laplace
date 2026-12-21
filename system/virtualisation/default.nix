@@ -36,7 +36,21 @@ in {
       virt-manager
       virt-viewer
       qemu_kvm
-      qemu
+      # Share ~302 MiB of firmware with libvirt's QEMU, not its path-specific descriptors.
+      (qemu.overrideAttrs (old: {
+        postFixup =
+          old.postFixup
+          + ''
+            for image in "$out"/share/qemu/edk2-*.fd; do
+              shared="${qemu_kvm}/share/qemu/''${image##*/}"
+              if [[ -f "$image" && ! -L "$image" && ! -x "$image" &&
+                    -f "$shared" && ! -L "$shared" && ! -x "$shared" ]] &&
+                 cmp -s "$image" "$shared"; then
+                ln -sfn "$shared" "$image"
+              fi
+            done
+          '';
+      }))
     ];
 
     # Let virt-manager guests use the PulseAudio socket.
