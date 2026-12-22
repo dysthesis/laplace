@@ -83,7 +83,7 @@ in {
 
           # clankers
           unstable.nodejs
-          unstable.pi-coding-agent
+          (defaultPkg "pi")
           unstable.claude-code
           unstable.rtk
 

@@ -204,5 +204,10 @@
       url = "github:sonorahq/sonora";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+
+    pi = {
+      url = "path:/home/demiurge/Documents/Projects/pi";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
   };
 }
