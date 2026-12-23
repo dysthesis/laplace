@@ -7,7 +7,6 @@
     treefmt-nix,
     ...
   }: let
-    inherit (builtins) mapAttrs;
     lib = import ./nix/lib nixpkgs;
     systems = ["aarch64-linux" "x86_64-linux" "aarch64-darwin"];
 
@@ -18,15 +17,13 @@
           overlays = [self.overlays.linux-hardened];
         }));
 
-    treefmt =
-      forAllSystems
-      (pkgs: treefmt-nix.lib.evalModule pkgs ./nix/formatters);
+    treefmt = pkgs: (treefmt-nix.lib.evalModule pkgs ./nix/formatters).config.build;
 
     cluster = import ./cluster {inherit lib;};
     hosts = import ./hosts {inherit self lib inputs cluster;};
     inherit (hosts) nixosConfigurations;
   in
-    mapAttrs (_: forAllSystems)
+    builtins.mapAttrs (_: forAllSystems)
     {
       devShells = pkgs: let
         nixpkgs-unstable =
@@ -54,13 +51,11 @@
           };
         };
 
-      formatter = pkgs:
-        treefmt.${pkgs.stdenv.hostPlatform.system}.config.build.wrapper;
+      formatter = pkgs: (treefmt pkgs).wrapper;
 
       checks = pkgs:
         {
-          formatting =
-            treefmt.${pkgs.stdenv.hostPlatform.system}.config.build.check self;
+          formatting = (treefmt pkgs).check self;
         }
         // lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "x86_64-linux")
         (import ./nix/tests
