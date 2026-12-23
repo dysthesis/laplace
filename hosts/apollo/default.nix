@@ -6,7 +6,6 @@
   # A changed local include did not invalidate the cached Transmission policy.
   security.apparmor.enableCache = lib.mkForce false;
   laplace = {
-    harden = lib.mkForce ["malloc"];
     profiles = ["proxmox"];
     proxmox = {
       cores = 4;
