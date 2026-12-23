@@ -63,6 +63,7 @@ in {
       };
       # Persist ACME state to prevent reissue rate-limit errors.
       mnemosyne.dirs = ["/var/lib/caddy"];
+      mnemosyne.volatileDirs = [config.services.caddy.logDir];
     }
 
     (mkIf cfg.cloudflare.enable {

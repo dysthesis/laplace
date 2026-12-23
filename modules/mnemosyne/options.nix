@@ -25,6 +25,17 @@ in {
       apply = unique;
       default = [];
     };
+    volatileDir = mkOption {
+      type = str;
+      description = "Disk-backed directory for volatileDirs sources (without trailing slash); wiped at every boot";
+      default = "/nix/volatile";
+    };
+    volatileDirs = mkOption {
+      type = listOf str;
+      description = "Non-secret directories reset at boot but kept off the tmpfs root to save RAM. Must not overlap dirs.";
+      apply = unique;
+      default = [];
+    };
     mountOpts = mkOption {
       type = listOf str;
       description = "List of mount options for the persisted directories";

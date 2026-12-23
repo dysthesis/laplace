@@ -6,6 +6,7 @@
   inherit (lib.laplace.modules) importInDirectory;
 in {
   config = {
+    mnemosyne.volatileDirs = lib.optional config.programs.ccache.enable config.programs.ccache.cacheDir;
     # Nixd manages evaluator defaults, its substituter and cache key rotation in /etc/nix/nix.conf.
     nix.settings = {
       extra-sandbox-paths = lib.optionals config.programs.ccache.enable [config.programs.ccache.cacheDir];
