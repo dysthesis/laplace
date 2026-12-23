@@ -79,7 +79,7 @@
         };
 
       colmena = import ./nix/deploy {
-        inherit self inputs lib;
+        inherit inputs lib;
         inherit (hosts) nodeModules;
         cluster = cluster.manifest;
       };

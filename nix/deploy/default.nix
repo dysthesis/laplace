@@ -7,18 +7,17 @@
   ...
 }: let
   hosts = lib.filterAttrs (_: h: h.deployment != null) cluster.hosts;
-  packageSet = host: import inputs.nixpkgs.outPath {system = host.system;};
-  mkNode = name: host: {
-    imports = nodeModules.${name}.modules;
-    deployment = host.deployment // {tags = [host.role];};
-  };
+  forNodes = f: lib.mapAttrs (name: host: f host nodeModules.${name}) hosts;
 in
   builtins.deepSeq cluster ({
       meta = {
         nixpkgs = import inputs.nixpkgs.outPath {system = "x86_64-linux";};
-        nodeNixpkgs = lib.mapAttrs (_: packageSet) hosts;
+        nodeNixpkgs = forNodes (_: node: import inputs.nixpkgs.outPath {inherit (node) system;});
         # Keep Colmena's name and nodes arguments separate from module arguments.
-        nodeSpecialArgs = lib.mapAttrs (name: _: nodeModules.${name}.specialArgs) hosts;
+        nodeSpecialArgs = forNodes (_: node: node.specialArgs);
       };
     }
-    // lib.mapAttrs mkNode hosts)
+    // forNodes (host: node: {
+      imports = node.modules;
+      deployment = host.deployment // {tags = [host.role];};
+    }))
