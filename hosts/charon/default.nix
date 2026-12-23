@@ -7,13 +7,6 @@
       balloon = 256; # MiB. tailscaled uses approximately 30–50 MiB at idle.
       diskSize = "20G";
     };
-
-    security = {
-      privesc = "doas";
-      apparmor.enable = true;
-    };
-
-    zram.enable = true;
     services = {
       telemetry.role = "exit";
       tailscale = {

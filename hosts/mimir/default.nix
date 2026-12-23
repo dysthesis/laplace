@@ -8,13 +8,6 @@
       diskSize = "32G";
     };
 
-    security = {
-      privesc = "doas";
-      apparmor.enable = true;
-    };
-
-    zram.enable = true;
-
     services = {
       tailscale.enable = true;
       telemetry.role = "apps";

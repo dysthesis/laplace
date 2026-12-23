@@ -23,12 +23,6 @@ in {
       balloon = 1024; # MiB, fixed memory
       diskSize = "20G";
     };
-    security = {
-      privesc = "doas";
-      apparmor.enable = true;
-    };
-
-    zram.enable = true;
     services = {
       telemetry.role = "edge";
       caddy.enable = true;

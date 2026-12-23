@@ -52,13 +52,6 @@
       diskSize = "64G"; # Increase this before large chunk-generation jobs.
     };
 
-    security = {
-      privesc = "doas";
-      apparmor.enable = true;
-    };
-
-    zram.enable = true;
-
     services = {
       telemetry.role = "game";
       tailscale = {

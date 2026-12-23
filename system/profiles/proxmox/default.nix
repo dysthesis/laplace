@@ -79,6 +79,11 @@ in {
       harden = mkDefault ["malloc" "kernel"];
       # SeaBIOS uses GRUB on the disko EF02 partition. It does not use EFI variables.
       bootloader = mkDefault "grub";
+      security = {
+        privesc = mkDefault "doas";
+        apparmor.enable = mkDefault true;
+      };
+      zram.enable = mkDefault true;
     };
 
     boot = {

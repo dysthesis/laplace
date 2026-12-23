@@ -21,13 +21,6 @@
       diskSize = "64G";
     };
 
-    security = {
-      privesc = "doas";
-      apparmor.enable = true;
-    };
-
-    zram.enable = true;
-
     services.telemetry.role = "control-plane";
   };
 
