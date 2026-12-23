@@ -5,9 +5,8 @@
   config,
   ...
 }: let
-  inherit (pkgs.unstable) callPackage;
-  inherit (lib) makeOverridable;
-  system = pkgs.stdenv.hostPlatform.system;
+  # Unstable by default; entries pass stable picks explicitly.
+  callPackage = pkgs.unstable.newScope {inherit pkgs lib config inputs;};
   desktop = config.laplace.desktop;
   terminal =
     (
@@ -33,156 +32,72 @@
       }).config.env;
   in {
     configured = rec {
-      ytsub = callPackage ./ytsub {
-        inherit pkgs lib;
-        inherit (pkgs.unstable) ytsub;
-      };
-      headroom = callPackage ./headroom {
-        inherit pkgs;
-        inherit (pkgs.unstable) python314Packages;
-      };
-      subtui = callPackage ./subtui {inherit pkgs lib;};
-      opencode = callPackage ./opencode {inherit pkgs lib;};
-      open-code-review = callPackage ./open-code-review {
-        pkgs = pkgs.unstable;
-      };
-      delta = callPackage ./delta {inherit pkgs lib;};
-      gh-dash = callPackage ./gh-dash {inherit pkgs lib delta;};
+      ytsub = callPackage ./ytsub {inherit (pkgs.unstable) ytsub;};
+      headroom = callPackage ./headroom {inherit (pkgs.unstable) python314Packages;};
+      subtui = callPackage ./subtui {};
+      opencode = callPackage ./opencode {};
+      open-code-review = callPackage ./open-code-review {pkgs = pkgs.unstable;};
+      delta = callPackage ./delta {};
+      gh-dash = callPackage ./gh-dash {inherit delta;};
       direnv = callPackage ./direnv {
-        inherit pkgs lib;
         inherit (pkgs.unstable) direnv;
         nix = config.nix.package;
         nix-direnv = pkgs.unstable.nix-direnv.override {nix = config.nix.package;};
       };
-      tmux = callPackage ./tmux {inherit inputs pkgs;};
+      tmux = callPackage ./tmux {};
       jjui = callPackage ./jjui {
-        inherit lib pkgs jujutsu;
+        inherit jujutsu;
         inherit (pkgs.unstable) jjui;
       };
-      wezterm = callPackage ./wezterm {
-        inherit lib pkgs;
-        inherit (pkgs.unstable) wezterm;
-      };
-      serena = callPackage ./serena {
-        inherit pkgs;
-        serena = inputs.serena.packages.${system}.default;
-      };
-      pass = callPackage ./pass {inherit lib pkgs;};
-      lazygit = callPackage ./lazygit {
-        inherit lib pkgs;
-        inherit (pkgs.scripts) generate-commit;
-      };
-      neomutt = callPackage ./neomutt {inherit lib pkgs;};
-      zk = callPackage ./zk {inherit lib pkgs;};
+      wezterm = callPackage ./wezterm {inherit (pkgs.unstable) wezterm;};
+      serena = callPackage ./serena {serena = inputs.serena.packages.${pkgs.stdenv.hostPlatform.system}.default;};
+      pass = callPackage ./pass {};
+      lazygit = callPackage ./lazygit {inherit (pkgs.scripts) generate-commit;};
+      neomutt = callPackage ./neomutt {};
+      zk = callPackage ./zk {};
       helix = callPackage ./helix {
-        inherit lib pkgs;
         inherit (pkgs.unstable) helix;
         helixUnwrapped = pkgs.unstable.helix-unwrapped;
       };
-      fzf = callPackage ./fzf {inherit lib pkgs;};
-      bmm = callPackage ./bmm {inherit lib pkgs;};
-      btop = callPackage ./btop {inherit pkgs lib;};
-      irssi = callPackage ./irssi {inherit config pkgs lib;};
-      wikiman = callPackage ./wikiman {inherit pkgs lib;};
-      river = callPackage ./river {inherit pkgs lib;};
-      waybar = callPackage ./waybar {inherit config pkgs lib;};
-      dwl = callPackage ./dwl {
-        inherit
-          config
-          pkgs
-          lib
-          inputs
-          ;
-      };
-      swaylock = callPackage ./swaylock {
-        inherit lib pkgs;
-        integrated = desktop != null && desktop.wm.name == "niri";
-      };
-      hyprland = callPackage ./hyprland {
-        inherit
-          pkgs
-          lib
-          config
-          inputs
-          ;
-      };
-      vicinae = callPackage ./vicinae {
-        inherit pkgs lib;
-        inherit (pkgs) vicinae;
-      };
-      bibiman = callPackage ./bibiman {inherit pkgs lib inputs;};
-      sway = callPackage ./sway {
-        inherit
-          pkgs
-          lib
-          config
-          inputs
-          ;
-      };
-      bibata-hyprcursor = callPackage ./bibata-hyprcursor {};
-      jujutsu = callPackage ./jujutsu {inherit pkgs lib;};
-      newsraft = callPackage ./newsraft {inherit pkgs lib;};
+      fzf = callPackage ./fzf {};
+      bmm = callPackage ./bmm {};
+      btop = callPackage ./btop {};
+      irssi = callPackage ./irssi {};
+      wikiman = callPackage ./wikiman {};
+      river = callPackage ./river {};
+      waybar = callPackage ./waybar {};
+      dwl = callPackage ./dwl {};
+      swaylock = callPackage ./swaylock {integrated = desktop != null && desktop.wm.name == "niri";};
+      hyprland = callPackage ./hyprland {};
+      vicinae = callPackage ./vicinae {inherit (pkgs) vicinae;};
+      bibiman = callPackage ./bibiman {};
+      sway = callPackage ./sway {};
+      bibata-hyprcursor = callPackage ./bibata-hyprcursor {pkgs = pkgs.unstable;};
+      jujutsu = callPackage ./jujutsu {};
+      newsraft = callPackage ./newsraft {};
       fish = callPackage ./fish {
         inherit (pkgs) fish;
-        inherit pkgs inputs lib direnv;
+        inherit direnv;
       };
-      fuzzel = callPackage ./fuzzel {inherit lib pkgs config terminal;};
-      bemenu = callPackage ./bemenu {inherit pkgs config lib;};
-      yambar = makeOverridable callPackage ./yambar {
-        inherit pkgs lib;
-        cacheDir = "/home/demiurge/.cache/dwl_info";
-      };
-      bash = callPackage ./bash {inherit pkgs lib config;};
-      ytfzf = callPackage ./ytfzf {inherit lib pkgs;};
-      zathura = callPackage ./zathura {inherit lib pkgs;};
-      dunst = callPackage ./dunst {inherit lib pkgs config;};
-      timewarrior = callPackage ./timewarrior {inherit lib pkgs;};
-      xinit = callPackage ./xinit {
-        inherit
-          inputs
-          lib
-          pkgs
-          config
-          ;
-      };
-      mpv = callPackage ./mpv {inherit lib pkgs;};
-      foot = callPackage ./foot {
-        inherit lib pkgs config;
-      };
-      ani-cli = callPackage ./ani-cli {inherit pkgs;};
-      taskwarrior = callPackage ./taskwarrior {inherit lib pkgs;};
-      vdirsyncer = callPackage ./khal/vdirsyncer.nix {inherit lib pkgs;};
-      taskwarrior-tui2 = callPackage ./taskwarrior-tui {inherit lib pkgs;};
-      zen = guiPackage (
-        callPackage ./zen {
-          inherit
-            lib
-            pkgs
-            config
-            inputs
-            ;
-        }
-      );
-      vesktop = guiPackage (
-        callPackage ./vesktop {
-          inherit
-            lib
-            pkgs
-            inputs
-            config
-            ;
-        }
-      );
+      fuzzel = callPackage ./fuzzel {inherit terminal;};
+      bemenu = callPackage ./bemenu {};
+      yambar = callPackage ./yambar {cacheDir = "/home/demiurge/.cache/dwl_info";};
+      bash = callPackage ./bash {};
+      ytfzf = callPackage ./ytfzf {};
+      zathura = callPackage ./zathura {};
+      dunst = callPackage ./dunst {};
+      timewarrior = callPackage ./timewarrior {};
+      xinit = callPackage ./xinit {};
+      mpv = callPackage ./mpv {};
+      foot = callPackage ./foot {};
+      ani-cli = callPackage ./ani-cli {};
+      taskwarrior = callPackage ./taskwarrior {};
+      vdirsyncer = callPackage ./khal/vdirsyncer.nix {};
+      taskwarrior-tui2 = callPackage ./taskwarrior-tui {};
+      zen = guiPackage (callPackage ./zen {});
+      vesktop = guiPackage (callPackage ./vesktop {});
       # Spotify's bundled CEF aborts with the system allocator preloaded.
-      spicetify =
-        (callPackage ./spicetify {
-          inherit
-            lib
-            pkgs
-            inputs
-            config
-            ;
-        }).config.env;
+      spicetify = (callPackage ./spicetify {}).config.env;
     };
   };
 in {
