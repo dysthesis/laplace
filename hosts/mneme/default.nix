@@ -11,16 +11,6 @@
     services = {
       tailscale.enable = true;
       telemetry.role = "photos";
-
-      caddy = {
-        enable = true;
-        email = "dysthesis@protonmail.com";
-        openFirewall = false;
-        cloudflare = {
-          enable = true;
-          sopsFile = ../../system/secrets/mneme.yaml;
-        };
-      };
     };
   };
 

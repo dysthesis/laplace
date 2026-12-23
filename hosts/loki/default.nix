@@ -59,17 +59,6 @@
         # Use only public DNS names to prevent tailnet DNS delays.
         denyDNS = true;
       };
-
-      caddy = {
-        enable = true;
-        email = "dysthesis@protonmail.com";
-        # Policy rules open ports 80 and 443 only on the tailnet.
-        openFirewall = false;
-        cloudflare = {
-          enable = true;
-          sopsFile = ../../system/secrets/loki.yaml;
-        };
-      };
     };
   };
   systemd.tmpfiles.rules = [

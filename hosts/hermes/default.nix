@@ -26,16 +26,6 @@
         # AdGuard uses port 53, so resolved must not start.
         denyDNS = true;
       };
-
-      caddy = {
-        enable = true;
-        email = "dysthesis@protonmail.com";
-        openFirewall = false; # Open port 443 only on tailscale0.
-        cloudflare = {
-          enable = true;
-          sopsFile = ../../system/secrets/hermes.yaml;
-        };
-      };
     };
   };
 

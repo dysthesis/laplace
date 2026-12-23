@@ -15,15 +15,6 @@
     services = {
       tailscale.enable = true;
       telemetry.role = "notifications";
-      caddy = {
-        enable = true;
-        email = "dysthesis@protonmail.com";
-        openFirewall = false;
-        cloudflare = {
-          enable = true;
-          sopsFile = ../../system/secrets/horos.yaml;
-        };
-      };
     };
   };
 

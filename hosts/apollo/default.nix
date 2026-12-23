@@ -23,15 +23,6 @@
 
     services = {
       tailscale.enable = true;
-      caddy = {
-        enable = true;
-        email = "dysthesis@protonmail.com";
-        openFirewall = false; # Only approved tailnet identities can use port 443.
-        cloudflare = {
-          enable = true;
-          sopsFile = ../../system/secrets/apollo.yaml;
-        };
-      };
     };
   };
 

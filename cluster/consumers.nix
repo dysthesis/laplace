@@ -43,6 +43,19 @@ in {
         keyFile = config.sops.secrets.telemetry_client_key.path;
       };
     })
+    {laplace.services.caddy.enable = mkIf host.caddy true;}
+    # Tailnet members expose :443 only via the trusted tailscale0 and need DNS-01,
+    # since ACME cannot reach them. The public edge opens 80/443 itself.
+    (mkIf (host.caddy && host.tailnet != null) {
+      laplace.services.caddy = {
+        email = "dysthesis@protonmail.com";
+        openFirewall = false;
+        cloudflare = {
+          enable = true;
+          sopsFile = secrets;
+        };
+      };
+    })
     # WS mode: the env file supplies the hub-minted KEY and TOKEN.
     (mkIf (host.beszel == "push") {
       sops.secrets.beszel_agent_env.sopsFile = secrets;

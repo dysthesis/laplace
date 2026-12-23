@@ -11,16 +11,6 @@
     services = {
       tailscale.enable = true;
       telemetry.role = "apps";
-
-      caddy = {
-        enable = true;
-        email = "dysthesis@protonmail.com";
-        openFirewall = false; # Open port 443 only on tailscale0.
-        cloudflare = {
-          enable = true;
-          sopsFile = ../../system/secrets/mimir.yaml;
-        };
-      };
     };
   };
 
