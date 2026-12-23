@@ -76,21 +76,18 @@ in {
       assertions = [
         {
           assertion = !telemetry.enable || hasReceiver;
-          message =
-            "cluster: telemetry on ${hostName} requires enabled observability";
+          message = "cluster: telemetry on ${hostName} requires enabled observability";
         }
         {
           assertion = !agent.enable || hasHub;
-          message =
-            "cluster: Beszel agent on ${hostName} requires enabled beszel-hub";
+          message = "cluster: Beszel agent on ${hostName} requires enabled beszel-hub";
         }
         {
           assertion =
             config.laplace.services.tailscale.enable
             == (host.tailnet != null);
 
-          message =
-            "cluster: ${hostName} Tailnet membership must match explicit managed identity";
+          message = "cluster: ${hostName} Tailnet membership must match explicit managed identity";
         }
         {
           assertion =
@@ -99,8 +96,7 @@ in {
             && agent.enable
             == (host.beszel != null);
 
-          message =
-            "cluster: ${hostName} machine consumers must be declared in the host inventory";
+          message = "cluster: ${hostName} machine consumers must be declared in the host inventory";
         }
         {
           assertion =
@@ -110,8 +106,7 @@ in {
               != null
               && telemetry.journal.certificateFile != null);
 
-          message =
-            "cluster: remote telemetry writer ${hostName} needs its own client identity before observability relocation";
+          message = "cluster: remote telemetry writer ${hostName} needs its own client identity before observability relocation";
         }
       ];
     }

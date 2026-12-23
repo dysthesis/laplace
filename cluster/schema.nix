@@ -72,17 +72,16 @@ in {
         dnsListenerAvailable = option types.bool false;
       };
     }))) {};
-    services =
-      lib.mapAttrs (_: recipe:
-        option (types.nullOr (types.submodule {
-          options = {
-            enable = option types.bool true;
-            host = required name;
-            settings = option (types.submodule {options = recipe.settings;}) {};
-          };
-        }))
-        null)
-      catalogue;
+    services = lib.mapAttrs (_: recipe:
+      option (types.nullOr (types.submodule {
+        options = {
+          enable = option types.bool true;
+          host = required name;
+          settings = option (types.submodule {options = recipe.settings;}) {};
+        };
+      }))
+      null)
+    catalogue;
     tailnet = {
       peers = option (types.attrsOf tailnet) {};
       guests = option (types.attrsOf (types.submodule {

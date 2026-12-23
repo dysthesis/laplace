@@ -3,13 +3,13 @@
 The same shortcuts work in both the Noctalia and standalone Niri sessions.
 Press `Mod+Shift+/` to see them in the Niri hotkey overlay.
 
-| Shortcut | Action |
-| --- | --- |
-| `Mod+B` | Add the focused window, or return it to its previous floating or tiled state |
-| `Mod+Shift+B` | Hide or show the stack |
-| `Mod+Ctrl+B` / `Mod+Ctrl+Shift+B` | Focus the next / previous sidebar window |
-| `Mod+Alt+B` | Reverse stack order |
-| `Mod+Alt+Shift+B` | Restore the stack positions after moving a window |
+| Shortcut                          | Action                                                                       |
+| --------------------------------- | ---------------------------------------------------------------------------- |
+| `Mod+B`                           | Add the focused window, or return it to its previous floating or tiled state |
+| `Mod+Shift+B`                     | Hide or show the stack                                                       |
+| `Mod+Ctrl+B` / `Mod+Ctrl+Shift+B` | Focus the next / previous sidebar window                                     |
+| `Mod+Alt+B`                       | Reverse stack order                                                          |
+| `Mod+Alt+Shift+B`                 | Restore the stack positions after moving a window                            |
 
 On i3bar-river, the **Sidebar** block sits next to **Apps**. Left-click it to
 hide or show the stack. Right-click it to add or return the focused window.

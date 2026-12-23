@@ -139,13 +139,13 @@ without a terminal-consuming user. Validation checks terminal metadata without
 invoking its package builder. `shell`, `bar` and `launcher` default to null, but a
 selected WM may require them:
 
-| Configuration                                | Component choices beyond `server = wayland; term = foot;`       |
-| -------------------------------------------- | --------------------------------------------------------------- |
-| Niri with Noctalia                           | `wm = niri; shell = noctalia; launcher = vicinae;`              |
-| Niri with Noctalia and external Waybar       | Add `bar = waybar;` to the row above                            |
+| Configuration                                | Component choices beyond `server = wayland; term = foot;`               |
+| -------------------------------------------- | ----------------------------------------------------------------------- |
+| Niri with Noctalia                           | `wm = niri; shell = noctalia; launcher = vicinae;`                      |
+| Niri with Noctalia and external Waybar       | Add `bar = waybar;` to the row above                                    |
 | Standalone Niri                              | `wm = niri; bar = i3bar-river; launcher = fuzzel;` (or `bar = waybar;`) |
-| Existing custom Hyprland, Sway, River or dwl | Select that `wm`; leave shell, bar and launcher null            |
-| Existing XMonad                              | `server = xorg; wm = xmonad;` with shell, bar and launcher null |
+| Existing custom Hyprland, Sway, River or dwl | Select that `wm`; leave shell, bar and launcher null                    |
+| Existing XMonad                              | `server = xorg; wm = xmonad;` with shell, bar and launcher null         |
 
 Waybar is a bar, not a replacement for Noctalia's notification, wallpaper and idle
 services. `shell = noctalia; bar = waybar;` disables Noctalia's bars after saved
@@ -176,6 +176,7 @@ brightness keys act on supported backlight devices.
 
 After switching generations, log out of dwl before starting Niri. Check on
 Deimos in this order:
+
 1. Open Fuzzel from each monitor, cancel it, and launch a regular and a
    terminal application. Repeated launcher presses should not open duplicates.
 2. Click and scroll workspaces on the monitor without keyboard focus. Unplug

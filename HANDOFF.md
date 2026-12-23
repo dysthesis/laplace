@@ -21,8 +21,7 @@ Aurral failures are not a list of files that are necessarily missing today.
   certificate authority still validates the challenge. Both ports were
   tested with certificate verification enabled.
 - The owner created a Lidarr account. Forms authentication and the Caddy route
-  were restored and tested: signed-out UI returned 302 to login; API returned
-  401. **No need to repeat the temporary SSH-tunnel setup.**
+  were restored and tested: signed-out UI returned 302 to login; API returned 401. **No need to repeat the temporary SSH-tunnel setup.**
 - Music flow: Aurral full-album request → Lidarr nightly 4.0.0.5292 →
   Tubifarry 2.4.0 → slskd → Lidarr import → Navidrome. Aurral sees the
   shared library as read-only `/library`; its own writable library is
@@ -55,14 +54,14 @@ source/cache before replacing the file or rescanning the whole library.
 disabled. Original files remain under `/srv/media/downloads/soulseek`.
 Do not purge the staging directory or force mismatches.
 
-| Release | Verified outcome / next decision |
-|---|---|
-| VALORANT — Die for You | FLAC imported and indexed by Navidrome. Done. |
-| Christopher Stracey — The Body | 37/38 imported and indexed. The compressed audio stream of staged track 3, “O Holy Thoughts”, hashes identically to track 2; the filename is wrong. Seek a different copy of **track 3 only**. |
-| Jorge Rivera-Herrans — EPIC: The Musical | Staged US release (39/40) is missing **disc 1, track 3, “Full Speed Ahead”**. Lidarr monitors another edition. No manual import or edition switch performed. |
-| K/DA — MORE | Navidrome already has the FLAC on *ALL OUT*. Staged one-track MP3 is not the monitored two-track single. No duplicate added. |
-| Unlike Pluto — JOLT | Staged file is tagged for *Fake Smiles, Real Memories*, not the single. Leave it staged until the owner chooses the edition. |
-| VALORANT — Villain (Take the Shot) | Already indexed with VALORANT as track artist under the Barns Courtney album folder. Do not download a duplicate solely because Aurral reported failure. |
+| Release                                  | Verified outcome / next decision                                                                                                                                                               |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| VALORANT — Die for You                   | FLAC imported and indexed by Navidrome. Done.                                                                                                                                                  |
+| Christopher Stracey — The Body           | 37/38 imported and indexed. The compressed audio stream of staged track 3, “O Holy Thoughts”, hashes identically to track 2; the filename is wrong. Seek a different copy of **track 3 only**. |
+| Jorge Rivera-Herrans — EPIC: The Musical | Staged US release (39/40) is missing **disc 1, track 3, “Full Speed Ahead”**. Lidarr monitors another edition. No manual import or edition switch performed.                                   |
+| K/DA — MORE                              | Navidrome already has the FLAC on _ALL OUT_. Staged one-track MP3 is not the monitored two-track single. No duplicate added.                                                                   |
+| Unlike Pluto — JOLT                      | Staged file is tagged for _Fake Smiles, Real Memories_, not the single. Leave it staged until the owner chooses the edition.                                                                   |
+| VALORANT — Villain (Take the Shot)       | Already indexed with VALORANT as track artist under the Barns Courtney album folder. Do not download a duplicate solely because Aurral reported failure.                                       |
 
 Aurral snapshot **before repairs**: 502 completed, 966 failed track-level jobs.
 Of the failures, 681 reported no release, 160 required a single-track source,
@@ -199,6 +198,7 @@ verified live).
      (it derives them from settings; just confirm).
 
 4. **Caddy virtual host** for the domain, same `tls { … }` block as Suwayomi, `logFormat = null`:
+
    ```
    route {
      ${common.denyOtherHTTPSClients cluster "transmission"}
@@ -208,6 +208,7 @@ verified live).
      respond 404
    }
    ```
+
    Only the RPC path is reachable. The bundled web UI must not be exposed.
    Add an assertion like Suwayomi's (firewall on, Caddy not opened, DNS-01 enabled).
 

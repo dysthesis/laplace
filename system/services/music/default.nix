@@ -256,16 +256,16 @@ in {
           unitConfig.RequiresMountsFor = downloadsDir;
           serviceConfig.Type = "oneshot";
           script = ''
-            ${pkgs.coreutils}/bin/test -d ${lib.escapeShellArg downloadsDir}
-            ${pkgs.coreutils}/bin/install -d -m 2770 -o slskd -g media-downloads \
+              ${pkgs.coreutils}/bin/test -d ${lib.escapeShellArg downloadsDir}
+              ${pkgs.coreutils}/bin/install -d -m 2770 -o slskd -g media-downloads \
+                ${lib.escapeShellArg slskdDownloadsDir} \
+              ${lib.escapeShellArg "${slskdDownloadsDir}/incomplete"}
+            # Files retain the ACL when slskd moves them out of incomplete.
+            # Aurral copies them from its read-only mount into its own library.
+            ${pkgs.acl}/bin/setfacl -m u:aurral:r-x,d:u:aurral:r-x \
               ${lib.escapeShellArg slskdDownloadsDir} \
-            ${lib.escapeShellArg "${slskdDownloadsDir}/incomplete"}
-          # Files retain the ACL when slskd moves them out of incomplete.
-          # Aurral copies them from its read-only mount into its own library.
-          ${pkgs.acl}/bin/setfacl -m u:aurral:r-x,d:u:aurral:r-x \
-            ${lib.escapeShellArg slskdDownloadsDir} \
-            ${lib.escapeShellArg "${slskdDownloadsDir}/incomplete"}
-        '';
+              ${lib.escapeShellArg "${slskdDownloadsDir}/incomplete"}
+          '';
         };
         podman-aurral = {
           requires = ["slskd-prepare.service"];

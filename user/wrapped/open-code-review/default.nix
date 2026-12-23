@@ -15,7 +15,6 @@ in
     src = pin.outPath;
     vendorHash = "sha256-u5X+xLh4TGZgn2ZgyMqXZcdquNPxvV7+zpU+RseyR/w=";
 
-
     subPackages = ["cmd/opencodereview"];
     env.CGO_ENABLED = "0";
     ldflags = [

@@ -50,8 +50,7 @@
 
   principalAssert = p: {
     assertion = principalValid p;
-    message =
-      "cluster policy: principal needs exactly one known role, guest, node, Tailnet source service, or knownNodes selector: ${builtins.toJSON p}";
+    message = "cluster policy: principal needs exactly one known role, guest, node, Tailnet source service, or knownNodes selector: ${builtins.toJSON p}";
   };
 
   # TODO: Again, see if this can be abstracted away, rather than using if/else
@@ -119,11 +118,11 @@
           destinations (concatMap nodeAliases (selectNodes flow.to))
           flow.ports;
     }) (filter (flow:
-        principalValid flow.from
-        && principalValid flow.to
-        && activePrincipal flow.from
-        && activePrincipal flow.to)
-      cfg.nodeFlows);
+      principalValid flow.from
+      && principalValid flow.to
+      && activePrincipal flow.from
+      && activePrincipal flow.to)
+    cfg.nodeFlows);
   endpointPrefix = service: endpoint: "service-${service}-${endpoint}";
   serviceConnections =
     map (grant: let
@@ -141,16 +140,15 @@
       inherit ports;
       forwarding = false;
       sources = sourceTokens grant.from;
-      destinations =
-        destinations (aliasesFor (endpointPrefix grant.to.service
-            grant.to.endpoint))
-        ports;
+      destinations = destinations (aliasesFor (endpointPrefix grant.to.service
+          grant.to.endpoint))
+      ports;
     }) (filter (g:
-        principalValid g.from
-        && activeServices ? ${g.to.service}
-        && endpoints.${g.to.service} ? ${g.to.endpoint}
-        && activePrincipal g.from)
-      cfg.serviceGrants);
+      principalValid g.from
+      && activeServices ? ${g.to.service}
+      && endpoints.${g.to.service} ? ${g.to.endpoint}
+      && activePrincipal g.from)
+    cfg.serviceGrants);
   connections = nodeConnections ++ serviceConnections;
   addressAliases = prefix: n: {
     "${prefix}-v4" = "${n.ip}/32";
@@ -159,20 +157,20 @@
   aliases = lib.foldl' (a: b: a // b) {} (
     mapAttrsToList (name: n: addressAliases "node-${name}" n) nodes
     ++ concatLists (mapAttrsToList (service: es:
-        mapAttrsToList (name: e:
-          if nodes ? ${e.host} && e.scope == "tailnet"
-          then addressAliases (endpointPrefix service name) nodes.${e.host}
-          else {})
-        es)
-      endpoints)
+      mapAttrsToList (name: e:
+        if nodes ? ${e.host} && e.scope == "tailnet"
+        then addressAliases (endpointPrefix service name) nodes.${e.host}
+        else {})
+      es)
+    endpoints)
   );
   appDNS = concatLists (mapAttrsToList (_: es:
-      mapAttrsToList (_: e: {
-        name = e.domain;
-        type = "A";
-        value = nodes.${e.host}.ip;
-      }) (filterAttrs (_: e: e.publishDNS) es))
-    endpoints);
+    mapAttrsToList (_: e: {
+      name = e.domain;
+      type = "A";
+      value = nodes.${e.host}.ip;
+    }) (filterAttrs (_: e: e.publishDNS) es))
+  endpoints);
   staticDNS =
     map (record: {
       inherit (record) name;
@@ -194,8 +192,7 @@
     [
       {
         assertion = !(cfg.guests ? admin);
-        message =
-          "cluster policy: guest group 'admin' is reserved for tag ownership";
+        message = "cluster policy: guest group 'admin' is reserved for tag ownership";
       }
     ]
     ++ concatMap (f: [
@@ -203,8 +200,7 @@
       (principalAssert f.to)
       {
         assertion = f.to.guest == null;
-        message =
-          "cluster policy: node-flow destinations cannot be guest identities";
+        message = "cluster policy: node-flow destinations cannot be guest identities";
       }
       {
         assertion = portsValid f.ports;
@@ -216,8 +212,7 @@
       }
       {
         assertion = !f.forwarding || f.ports == ["*"];
-        message =
-          "cluster policy: exit forwarding supports only explicit wildcard ports; restricted ports must not broaden silently";
+        message = "cluster policy: exit forwarding supports only explicit wildcard ports; restricted ports must not broaden silently";
       }
     ])
     cfg.nodeFlows
@@ -228,8 +223,7 @@
           catalogue ? ${g.to.service}
           && builtins.elem g.to.endpoint
           catalogue.${g.to.service}.endpointNames;
-        message =
-          "cluster policy: unknown endpoint ${g.to.service}.${g.to.endpoint}";
+        message = "cluster policy: unknown endpoint ${g.to.service}.${g.to.endpoint}";
       }
       {
         assertion =
@@ -238,8 +232,7 @@
             e = declaredEndpoints.${g.to.service}.${g.to.endpoint} or null;
           in
             e != null && e.scope == "tailnet" && nodes ? ${e.host});
-        message =
-          "cluster policy: ${g.to.service}.${g.to.endpoint} is not a Tailnet endpoint; internal listeners are not implicitly exposed";
+        message = "cluster policy: ${g.to.service}.${g.to.endpoint} is not a Tailnet endpoint; internal listeners are not implicitly exposed";
       }
     ])
     cfg.serviceGrants
@@ -248,22 +241,19 @@
         nodes ? ${r.node}
         && !(builtins.elem (lib.toLower r.name)
           (map (record: lib.toLower record.name) appDNS));
-      message =
-        "cluster DNS: static record ${r.name} has an unknown node or conflicts with an application-owned name";
+      message = "cluster DNS: static record ${r.name} has an unknown node or conflicts with an application-owned name";
     })
     cfg.staticRecords
     ++ concatLists (mapAttrsToList (s: es:
-        mapAttrsToList (n: e: {
-          assertion = !e.publishDNS || (e.domain != null && nodes ? ${e.host});
-          message =
-            "cluster DNS: ${s}.${n} requires a domain and an explicit Tailnet frontend address";
-        })
-        es)
-      declaredEndpoints)
+      mapAttrsToList (n: e: {
+        assertion = !e.publishDNS || (e.domain != null && nodes ? ${e.host});
+        message = "cluster DNS: ${s}.${n} requires a domain and an explicit Tailnet frontend address";
+      })
+      es)
+    declaredEndpoints)
     ++ map (c: {
       assertion = gameSafe c;
-      message =
-        "cluster policy: game source reaches trusted destination through ${c.owner} grant";
+      message = "cluster policy: game source reaches trusted destination through ${c.owner} grant";
     })
     connections;
 in {
