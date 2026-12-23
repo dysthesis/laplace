@@ -22,7 +22,6 @@
     services = {
       telemetry.role = "dns";
       tailscale = {
-        enable = true;
         # AdGuard uses port 53, so resolved must not start.
         denyDNS = true;
       };

@@ -94,10 +94,7 @@
       };
 
       services = {
-        tailscale = {
-          enable = true;
-          denySubnetRoutes = true;
-        };
+        tailscale.denySubnetRoutes = true;
       };
 
       sound = {

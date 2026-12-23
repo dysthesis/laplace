@@ -10,7 +10,6 @@
     services = {
       telemetry.role = "exit";
       tailscale = {
-        enable = true;
         # This option enables IPv4 and IPv6 forwarding.
         advertiseExitNode = true;
       };

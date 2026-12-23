@@ -9,7 +9,6 @@
     };
 
     services = {
-      tailscale.enable = true;
       telemetry.role = "photos";
     };
   };

@@ -43,7 +43,10 @@ in {
         keyFile = config.sops.secrets.telemetry_client_key.path;
       };
     })
-    {laplace.services.caddy.enable = mkIf host.caddy true;}
+    {
+      laplace.services.caddy.enable = mkIf host.caddy true;
+      laplace.services.tailscale.enable = mkIf (host.tailnet != null) true;
+    }
     # Tailnet members expose :443 only via the trusted tailscale0 and need DNS-01,
     # since ACME cannot reach them. The public edge opens 80/443 itself.
     (mkIf (host.caddy && host.tailnet != null) {

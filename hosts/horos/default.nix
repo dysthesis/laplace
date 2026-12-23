@@ -13,7 +13,6 @@
       fail2ban.enable = true;
     };
     services = {
-      tailscale.enable = true;
       telemetry.role = "notifications";
     };
   };

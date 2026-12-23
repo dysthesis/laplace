@@ -55,7 +55,6 @@
     services = {
       telemetry.role = "game";
       tailscale = {
-        enable = true;
         # Use only public DNS names to prevent tailnet DNS delays.
         denyDNS = true;
       };

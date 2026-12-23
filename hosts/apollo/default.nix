@@ -20,10 +20,6 @@
       firewallPolicy.enable = true;
       fail2ban.enable = true;
     };
-
-    services = {
-      tailscale.enable = true;
-    };
   };
 
   environment.systemPackages = with pkgs; [

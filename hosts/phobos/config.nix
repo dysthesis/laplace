@@ -18,10 +18,7 @@
     boot.binfmt.emulatedSystems = ["aarch64-linux"];
     programs.ccache.enable = true;
     laplace = {
-      services.tailscale = {
-        enable = true;
-        denySubnetRoutes = true;
-      };
+      services.tailscale.denySubnetRoutes = true;
       profiles = ["desktop"];
       desktop = with lib.components; {
         server = wayland;
