@@ -9,14 +9,6 @@
 in {
   sops.secrets = {
     cloudflare_ddns_token.sopsFile = ../../system/secrets/portunus.yaml;
-    telemetry_client_certificate = {
-      sopsFile = ../../system/secrets/portunus.yaml;
-      restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
-    };
-    telemetry_client_key = {
-      sopsFile = ../../system/secrets/portunus.yaml;
-      restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
-    };
   };
   networking = {
     firewall.allowedTCPPorts = [80 443];
@@ -38,13 +30,7 @@ in {
 
     zram.enable = true;
     services = {
-      telemetry = {
-        role = "edge";
-        clientIdentity = {
-          certificateFile = config.sops.secrets.telemetry_client_certificate.path;
-          keyFile = config.sops.secrets.telemetry_client_key.path;
-        };
-      };
+      telemetry.role = "edge";
       caddy.enable = true;
     };
   };

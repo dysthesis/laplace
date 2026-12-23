@@ -1,5 +1,4 @@
 {
-  config,
   cluster,
   lib,
   pkgs,
@@ -16,14 +15,6 @@
   sops.secrets = {
     # The existing SOPS value contains both Discord assignments.
     discord_bot_env.sopsFile = ../../system/secrets/loki.yaml;
-    telemetry_client_certificate = {
-      sopsFile = ../../system/secrets/loki.yaml;
-      restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
-    };
-    telemetry_client_key = {
-      sopsFile = ../../system/secrets/loki.yaml;
-      restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
-    };
   };
 
   networking.nameservers = lib.mkBefore ["127.0.0.1"];
@@ -69,13 +60,7 @@
     zram.enable = true;
 
     services = {
-      telemetry = {
-        role = "game";
-        clientIdentity = {
-          certificateFile = config.sops.secrets.telemetry_client_certificate.path;
-          keyFile = config.sops.secrets.telemetry_client_key.path;
-        };
-      };
+      telemetry.role = "game";
       tailscale = {
         enable = true;
         # Use only public DNS names to prevent tailnet DNS delays.

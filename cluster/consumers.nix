@@ -24,8 +24,30 @@
   metrics = cluster.endpoints.observability.metrics-ingress;
   journal = cluster.endpoints.observability.journal-ingress;
   origin = e: "https://${e.domain}:${toString e.port}";
+  secrets = ../system/secrets + "/${hostName}.yaml";
+  # Admitted writers own a client key; the receiver keeps it if it relocates.
+  hasIdentity = hasReceiver && receiver.settings.writers ? ${hostName};
+  identitySecret = {
+    sopsFile = secrets;
+    restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
+  };
 in {
   config = mkMerge [
+    (mkIf hasIdentity {
+      sops.secrets = {
+        telemetry_client_certificate = identitySecret;
+        telemetry_client_key = identitySecret;
+      };
+      laplace.services.telemetry.clientIdentity = lib.mapAttrs (_: lib.mkDefault) {
+        certificateFile = config.sops.secrets.telemetry_client_certificate.path;
+        keyFile = config.sops.secrets.telemetry_client_key.path;
+      };
+    })
+    # WS mode: the env file supplies the hub-minted KEY and TOKEN.
+    (mkIf (host.beszel == "push") {
+      sops.secrets.beszel_agent_env.sopsFile = secrets;
+      laplace.services.beszel.agent.environmentFile = config.sops.secrets.beszel_agent_env.path;
+    })
     {
       laplace.services.telemetry.enable = host.telemetry;
       laplace.services.beszel.agent = {

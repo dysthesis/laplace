@@ -1,20 +1,8 @@
 {
-  config,
   lib,
   pkgs,
   ...
 }: {
-  sops.secrets = {
-    telemetry_client_certificate = {
-      sopsFile = ../../system/secrets/bifrost.yaml;
-      restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
-    };
-    telemetry_client_key = {
-      sopsFile = ../../system/secrets/bifrost.yaml;
-      restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
-    };
-  };
-
   networking = {
     firewall = {
       # Service rules control network ingress.
@@ -40,15 +28,7 @@
 
     zram.enable = true;
 
-    services = {
-      telemetry = {
-        role = "control-plane";
-        clientIdentity = {
-          certificateFile = config.sops.secrets.telemetry_client_certificate.path;
-          keyFile = config.sops.secrets.telemetry_client_key.path;
-        };
-      };
-    };
+    services.telemetry.role = "control-plane";
   };
 
   environment.systemPackages = with pkgs; [

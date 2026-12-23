@@ -1,9 +1,5 @@
 # Keep untrusted CI jobs on VLAN80, separate from Forgejo on VLAN70.
-{
-  config,
-  pkgs,
-  ...
-}: {
+{pkgs, ...}: {
   boot.binfmt.emulatedSystems = ["aarch64-linux"];
   programs.ccache.enable = true;
 
@@ -27,26 +23,7 @@
 
     zram.enable = true;
 
-    services = {
-      telemetry = {
-        role = "ci-runner";
-        clientIdentity = {
-          certificateFile = config.sops.secrets.telemetry_client_certificate.path;
-          keyFile = config.sops.secrets.telemetry_client_key.path;
-        };
-      };
-    };
-  };
-
-  sops.secrets = {
-    telemetry_client_certificate = {
-      sopsFile = ../../system/secrets/talos.yaml;
-      restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
-    };
-    telemetry_client_key = {
-      sopsFile = ../../system/secrets/talos.yaml;
-      restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
-    };
+    services.telemetry.role = "ci-runner";
   };
 
   environment.systemPackages = with pkgs; [

@@ -1,8 +1,4 @@
-{
-  config,
-  pkgs,
-  ...
-}: {
+{pkgs, ...}: {
   laplace = {
     profiles = ["proxmox"];
     proxmox = {
@@ -21,13 +17,7 @@
     zram.enable = true;
     services = {
       tailscale.enable = true;
-      telemetry = {
-        role = "notifications";
-        clientIdentity = {
-          certificateFile = config.sops.secrets.telemetry_client_certificate.path;
-          keyFile = config.sops.secrets.telemetry_client_key.path;
-        };
-      };
+      telemetry.role = "notifications";
       caddy = {
         enable = true;
         email = "dysthesis@protonmail.com";
@@ -37,17 +27,6 @@
           sopsFile = ../../system/secrets/horos.yaml;
         };
       };
-    };
-  };
-
-  sops.secrets = {
-    telemetry_client_certificate = {
-      sopsFile = ../../system/secrets/horos.yaml;
-      restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
-    };
-    telemetry_client_key = {
-      sopsFile = ../../system/secrets/horos.yaml;
-      restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
     };
   };
 

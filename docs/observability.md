@@ -238,9 +238,11 @@ capture exercised live mTLS, the Caddy receiver, or staged writer migration.
 
 Node consumers derive `telemetry.dysthesis.com` LAN pins and ingestion origins
 from the selected receiver endpoint. There is no independently maintained address
-table in the host files. Each machine stores its certificate/key paths under
-`laplace.services.telemetry.clientIdentity`; the cluster attaches them only to
-remote HTTPS transports. A remote writer becoming the receiver retains its
+table in the host files. Each admitted writer's `telemetry_client_certificate`
+and `telemetry_client_key` come from its `system/secrets/<host>.yaml`, wired by
+`cluster/consumers.nix` into `laplace.services.telemetry.clientIdentity`;
+push-mode Beszel agents get `beszel_agent_env` the same way. The cluster
+attaches them only to remote HTTPS transports. A remote writer becoming the receiver retains its
 identity material but uses loopback HTTP without client TLS options or loaded
 credentials. Moving it back to a remote role reuses that node identity.
 

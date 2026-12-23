@@ -1,20 +1,8 @@
 {
-  config,
   pkgs,
   lib,
   ...
 }: {
-  sops.secrets = {
-    beszel_agent_env.sopsFile = ../../system/secrets/hermes.yaml;
-    telemetry_client_certificate = {
-      sopsFile = ../../system/secrets/hermes.yaml;
-      restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
-    };
-    telemetry_client_key = {
-      sopsFile = ../../system/secrets/hermes.yaml;
-      restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
-    };
-  };
   laplace = {
     harden = lib.mkForce ["malloc"];
     profiles = ["proxmox"];
@@ -36,16 +24,7 @@
     zram.enable = true;
 
     services = {
-      telemetry = {
-        role = "dns";
-        clientIdentity = {
-          certificateFile = config.sops.secrets.telemetry_client_certificate.path;
-          keyFile = config.sops.secrets.telemetry_client_key.path;
-        };
-      };
-      beszel.agent = {
-        environmentFile = config.sops.secrets.beszel_agent_env.path;
-      };
+      telemetry.role = "dns";
       tailscale = {
         enable = true;
         # AdGuard uses port 53, so resolved must not start.

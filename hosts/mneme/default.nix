@@ -1,19 +1,4 @@
-{
-  config,
-  pkgs,
-  ...
-}: {
-  sops.secrets = {
-    beszel_agent_env.sopsFile = ../../system/secrets/mneme.yaml;
-    telemetry_client_certificate = {
-      sopsFile = ../../system/secrets/mneme.yaml;
-      restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
-    };
-    telemetry_client_key = {
-      sopsFile = ../../system/secrets/mneme.yaml;
-      restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
-    };
-  };
+{pkgs, ...}: {
   laplace = {
     profiles = ["proxmox"];
     proxmox = {
@@ -32,16 +17,7 @@
 
     services = {
       tailscale.enable = true;
-      telemetry = {
-        role = "photos";
-        clientIdentity = {
-          certificateFile = config.sops.secrets.telemetry_client_certificate.path;
-          keyFile = config.sops.secrets.telemetry_client_key.path;
-        };
-      };
-      beszel.agent = {
-        environmentFile = config.sops.secrets.beszel_agent_env.path;
-      };
+      telemetry.role = "photos";
 
       caddy = {
         enable = true;

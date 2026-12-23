@@ -1,20 +1,8 @@
 {
-  config,
   lib,
   pkgs,
   ...
 }: {
-  sops.secrets = {
-    telemetry_client_certificate = {
-      sopsFile = ../../system/secrets/hephaestus.yaml;
-      restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
-    };
-    telemetry_client_key = {
-      sopsFile = ../../system/secrets/hephaestus.yaml;
-      restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
-    };
-  };
-
   networking.nameservers = lib.mkBefore ["127.0.0.1"];
 
   laplace = {
@@ -36,15 +24,7 @@
 
     zram.enable = true;
 
-    services = {
-      telemetry = {
-        role = "git";
-        clientIdentity = {
-          certificateFile = config.sops.secrets.telemetry_client_certificate.path;
-          keyFile = config.sops.secrets.telemetry_client_key.path;
-        };
-      };
-    };
+    services.telemetry.role = "git";
   };
 
   environment.systemPackages = with pkgs; [

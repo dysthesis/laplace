@@ -1,21 +1,4 @@
-{
-  config,
-  pkgs,
-  ...
-}: {
-  sops.secrets = {
-    # The environment file supplies Beszel's KEY and TOKEN.
-    beszel_agent_env.sopsFile = ../../system/secrets/mimir.yaml;
-    telemetry_client_certificate = {
-      sopsFile = ../../system/secrets/mimir.yaml;
-      restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
-    };
-    telemetry_client_key = {
-      sopsFile = ../../system/secrets/mimir.yaml;
-      restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
-    };
-  };
-
+{pkgs, ...}: {
   laplace = {
     profiles = ["proxmox"];
     proxmox = {
@@ -34,18 +17,7 @@
 
     services = {
       tailscale.enable = true;
-      telemetry = {
-        role = "apps";
-        clientIdentity = {
-          certificateFile = config.sops.secrets.telemetry_client_certificate.path;
-          keyFile = config.sops.secrets.telemetry_client_key.path;
-        };
-      };
-      beszel = {
-        agent = {
-          environmentFile = config.sops.secrets.beszel_agent_env.path;
-        };
-      };
+      telemetry.role = "apps";
 
       caddy = {
         enable = true;
