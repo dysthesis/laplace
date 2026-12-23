@@ -1,6 +1,5 @@
 {
   config,
-  cluster,
   lib,
   pkgs,
   ...
@@ -17,25 +16,10 @@
   };
 
   networking = {
-    useNetworkd = true;
-    useDHCP = false;
-    nameservers = ["10.0.50.1"];
-    # extraInputRules uses nftables.
-    nftables.enable = true;
     firewall = {
       # Service rules control network ingress.
       # c-ares must connect to resolved at 127.0.0.53 through loopback.
       trustedInterfaces = lib.mkForce ["lo"];
-    };
-  };
-
-  systemd.network.networks."10-lan" = {
-    matchConfig.Name = "en* eth*";
-    networkConfig = {
-      Address = "${cluster.hosts.bifrost.lan.ip}/24";
-      Gateway = "10.0.50.1";
-      DNS = "10.0.50.1";
-      DHCP = "no";
     };
   };
 

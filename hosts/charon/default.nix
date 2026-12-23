@@ -1,25 +1,8 @@
 {
   config,
-  cluster,
   pkgs,
   ...
 }: {
-  networking = {
-    useNetworkd = true;
-    useDHCP = false;
-    nameservers = ["10.0.20.1"];
-  };
-
-  systemd.network.networks."10-lan" = {
-    matchConfig.Name = "en* eth*";
-    networkConfig = {
-      Address = "${cluster.hosts.charon.lan.ip}/24";
-      Gateway = "10.0.20.1";
-      DNS = "10.0.20.1";
-      DHCP = "no";
-    };
-  };
-
   laplace = {
     profiles = ["proxmox"];
     proxmox = {

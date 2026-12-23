@@ -1,30 +1,11 @@
 # Keep untrusted CI jobs on VLAN80, separate from Forgejo on VLAN70.
 {
   config,
-  cluster,
   pkgs,
   ...
 }: {
   boot.binfmt.emulatedSystems = ["aarch64-linux"];
   programs.ccache.enable = true;
-
-  networking = {
-    useNetworkd = true;
-    useDHCP = false;
-    nameservers = ["10.0.80.1"];
-    # Use nftables for SSH access limits.
-    nftables.enable = true;
-  };
-
-  systemd.network.networks."10-lan" = {
-    matchConfig.Name = "en* eth*";
-    networkConfig = {
-      Address = "${cluster.hosts.talos.lan.ip}/24";
-      Gateway = "10.0.80.1";
-      DNS = "10.0.80.1";
-      DHCP = "no";
-    };
-  };
 
   laplace = {
     profiles = ["proxmox"];

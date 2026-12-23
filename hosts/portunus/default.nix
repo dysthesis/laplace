@@ -1,6 +1,5 @@
 {
   config,
-  cluster,
   lib,
   pkgs,
   ...
@@ -20,22 +19,7 @@ in {
     };
   };
   networking = {
-    useNetworkd = true;
-    useDHCP = false;
-    nameservers = ["10.0.40.1"];
     firewall.allowedTCPPorts = [80 443];
-    # Beszel's extraInputRules must use nftables.
-    nftables.enable = true;
-  };
-
-  systemd.network.networks."10-lan" = {
-    matchConfig.Name = "en* eth*";
-    networkConfig = {
-      Address = "${cluster.hosts.portunus.lan.ip}/24";
-      Gateway = "10.0.40.1";
-      DNS = "10.0.40.1";
-      DHCP = "no";
-    };
   };
 
   laplace = {

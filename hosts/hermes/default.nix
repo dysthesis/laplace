@@ -1,6 +1,5 @@
 {
   config,
-  cluster,
   pkgs,
   lib,
   ...
@@ -62,21 +61,6 @@
           sopsFile = ../../system/secrets/hermes.yaml;
         };
       };
-    };
-  };
-
-  networking = {
-    useNetworkd = true;
-    useDHCP = false;
-    nameservers = ["10.0.20.1"];
-  };
-  systemd.network.networks."10-lan" = {
-    matchConfig.Name = "en* eth*";
-    networkConfig = {
-      Address = "${cluster.hosts.hermes.lan.ip}/24";
-      Gateway = "10.0.20.1";
-      DNS = "10.0.20.1";
-      DHCP = "no";
     };
   };
 

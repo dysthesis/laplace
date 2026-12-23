@@ -1,25 +1,4 @@
-{
-  cluster,
-  pkgs,
-  ...
-}: {
-  networking = {
-    useNetworkd = true;
-    useDHCP = false;
-    nameservers = ["10.0.20.1"];
-    nftables.enable = true;
-  };
-
-  systemd.network.networks."10-lan" = {
-    matchConfig.Name = "en* eth*";
-    networkConfig = {
-      Address = "${cluster.hosts.argus.lan.ip}/24";
-      Gateway = "10.0.20.1";
-      DNS = "10.0.20.1";
-      DHCP = "no";
-    };
-  };
-
+{pkgs, ...}: {
   # PVE attaches one 128 GiB virtio disk with backup=0.
   # See docs/observability.md for the partition labels.
   fileSystems = {

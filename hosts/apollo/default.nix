@@ -1,26 +1,8 @@
 {
-  cluster,
   pkgs,
   lib,
   ...
 }: {
-  networking = {
-    useNetworkd = true;
-    useDHCP = false;
-    nameservers = ["10.0.20.1"];
-    nftables.enable = true;
-  };
-
-  systemd.network.networks."10-lan" = {
-    matchConfig.Name = "en* eth*";
-    networkConfig = {
-      Address = "${cluster.hosts.apollo.lan.ip}/24";
-      Gateway = "10.0.20.1";
-      DNS = "10.0.20.1";
-      DHCP = "no";
-    };
-  };
-
   # A changed local include did not invalidate the cached Transmission policy.
   security.apparmor.enableCache = lib.mkForce false;
   laplace = {

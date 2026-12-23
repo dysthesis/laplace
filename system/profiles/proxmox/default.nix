@@ -1,6 +1,7 @@
 # Proxmox guests use a tmpfs root and persistent Btrfs /nix.
 {
   config,
+  cluster,
   lib,
   pkgs,
   ...
@@ -9,6 +10,9 @@
   enabled = elem "proxmox" config.laplace.profiles;
   cfg = config.laplace.proxmox;
   hostName = config.networking.hostName;
+  lanIP = cluster.hosts.${hostName}.lan.ip;
+  # Every guest VLAN is a /24 routed and resolved by its .1.
+  gateway = lib.concatStringsSep "." (lib.init (lib.splitString "." lanIP) ++ ["1"]);
   keys = import ../../users/keys.nix;
   rootTmpfsSize =
     if cfg.balloon != null && cfg.balloon > 0
@@ -123,6 +127,22 @@ in {
         # Disable global SSH access for the VLAN20-only rule.
         # Keep the default open on iptables, where extraInputRules cannot replace it.
         openFirewall = mkIf config.networking.nftables.enable (mkForce false);
+      };
+    };
+
+    networking = {
+      useNetworkd = true;
+      useDHCP = false;
+      nameservers = [gateway];
+      nftables.enable = true;
+    };
+    systemd.network.networks."10-lan" = {
+      matchConfig.Name = "en* eth*";
+      networkConfig = {
+        Address = "${lanIP}/24";
+        Gateway = gateway;
+        DNS = gateway;
+        DHCP = "no";
       };
     };
 

@@ -1,6 +1,6 @@
 {
   config,
-  cluster,
+  lib,
   pkgs,
   ...
 }: {
@@ -15,23 +15,7 @@
     };
   };
 
-  networking = {
-    useNetworkd = true;
-    useDHCP = false;
-    nameservers = ["127.0.0.1" "10.0.70.1"];
-    # Use nftables for extraInputRules and SSH access limits.
-    nftables.enable = true;
-  };
-
-  systemd.network.networks."10-lan" = {
-    matchConfig.Name = "en* eth*";
-    networkConfig = {
-      Address = "${cluster.hosts.hephaestus.lan.ip}/24";
-      Gateway = "10.0.70.1";
-      DNS = "10.0.70.1";
-      DHCP = "no";
-    };
-  };
+  networking.nameservers = lib.mkBefore ["127.0.0.1"];
 
   laplace = {
     profiles = ["proxmox"];

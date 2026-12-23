@@ -1,6 +1,5 @@
 {
   config,
-  cluster,
   pkgs,
   ...
 }: {
@@ -14,22 +13,6 @@
     telemetry_client_key = {
       sopsFile = ../../system/secrets/mimir.yaml;
       restartUnits = ["vmagent.service" "systemd-journal-upload.service"];
-    };
-  };
-
-  networking = {
-    useNetworkd = true;
-    useDHCP = false;
-    nameservers = ["10.0.20.1"];
-  };
-
-  systemd.network.networks."10-lan" = {
-    matchConfig.Name = "en* eth*";
-    networkConfig = {
-      Address = "${cluster.hosts.mimir.lan.ip}/24";
-      Gateway = "10.0.20.1";
-      DNS = "10.0.20.1";
-      DHCP = "no";
     };
   };
 

@@ -26,11 +26,7 @@
     };
   };
 
-  networking = {
-    useNetworkd = true;
-    useDHCP = false;
-    nameservers = ["127.0.0.1" "10.0.60.1"];
-  };
+  networking.nameservers = lib.mkBefore ["127.0.0.1"];
 
   # Serve expired DNS records if the gateway is not available.
   # Disable DNSSEC validation because the gateway is the trust boundary.
@@ -52,17 +48,6 @@
           forward-addr = ["10.0.60.1"];
         }
       ];
-    };
-  };
-
-  # Transmit only telemetry and deployment traffic between VLANs.
-  systemd.network.networks."10-lan" = {
-    matchConfig.Name = "en* eth*";
-    networkConfig = {
-      Address = "${cluster.hosts.loki.lan.ip}/24";
-      Gateway = "10.0.60.1";
-      DNS = "10.0.60.1";
-      DHCP = "no";
     };
   };
 
