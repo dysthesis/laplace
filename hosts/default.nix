@@ -4,52 +4,44 @@
   lib,
   cluster,
   ...
-}: let
-  inherit (builtins) mapAttrs;
-  hosts = cluster.manifest.hosts;
-  defaultImports = [
-    ../system
-    ../modules
-    ../user
-    inputs.disko.nixosModules.disko
-    inputs.nix-index-database.nixosModules.nix-index
-  ];
-
-  # Colmena and nixosConfigurations use the same package set.
-  overlays = [
-    self.overlays.linux-hardened
-    (import ../nix/pkgs)
-    (import ../nix/overlays/unstable.nix inputs)
-    (import ../nix/overlays/nix-output-monitor.nix)
-    inputs.nix-minecraft.overlay
-    (import ../nix/overlays/stc-timeout.nix)
-  ];
+}: rec {
+  nixosConfigurations = builtins.mapAttrs (_: lib.nixosSystem) nodeModules;
 
   # Colmena and nixosConfigurations use the same modules and arguments.
   nodeModules =
-    mapAttrs (hostname: host: {
-      system = host.system;
+    builtins.mapAttrs (hostname: host: {
+      inherit (host) system;
       specialArgs = {
         inherit self inputs lib;
         cluster = cluster.manifest;
       };
       modules = [
-        {networking.hostName = hostname;}
-        {nixpkgs.hostPlatform = lib.mkDefault host.system;}
         ({modulesPath, ...}: {
-          # The hardened.nix profile causes Wi-Fi failures.
-          imports = ["${modulesPath}/profiles/minimal.nix"];
-        })
-        {
+          networking.hostName = hostname;
+          nixpkgs.hostPlatform = lib.mkDefault host.system;
           documentation.man.enable = true;
           programs.nix-index-database.comma.enable = true;
-          nixpkgs.overlays = overlays;
-          imports = [./${hostname} (cluster.hostModule hostname)] ++ defaultImports;
-        }
+          nixpkgs.overlays = [
+            self.overlays.linux-hardened
+            (import ../nix/pkgs)
+            (import ../nix/overlays/unstable.nix inputs)
+            (import ../nix/overlays/nix-output-monitor.nix)
+            inputs.nix-minecraft.overlay
+            (import ../nix/overlays/stc-timeout.nix)
+          ];
+          imports = [
+            # The hardened.nix profile causes Wi-Fi failures.
+            "${modulesPath}/profiles/minimal.nix"
+            ./${hostname}
+            (cluster.hostModule hostname)
+            ../system
+            ../modules
+            ../user
+            inputs.disko.nixosModules.disko
+            inputs.nix-index-database.nixosModules.nix-index
+          ];
+        })
       ];
     })
-    hosts;
-in {
-  nixosConfigurations = mapAttrs (_: lib.nixosSystem) nodeModules;
-  inherit nodeModules overlays;
+    cluster.manifest.hosts;
 }
