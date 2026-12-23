@@ -42,9 +42,8 @@ nixpkgs.lib.extend (
         };
       };
 
-      # args accepts a wrapper specification or postBuild shell code.
-      # Each addFlags item is one argument. binPath directories come first in PATH.
-      pkgs.mkWrapper = pkgs: package: args: let
+      # Each addFlags item is one argv entry; binPath goes first in PATH.
+      pkgs.mkWrapper = pkgs: package: spec: let
         paths =
           if
             (!package ? outputSpecified || !package.outputSpecified)
@@ -53,11 +52,6 @@ nixpkgs.lib.extend (
           else [package];
 
         mainProgram = package.meta.mainProgram or (final.getName package);
-
-        spec =
-          if builtins.isString args
-          then {postBuild = args;}
-          else args;
 
         wrapperArgs =
           final.concatMap (f: ["--add-flag" f]) (spec.addFlags or [])
