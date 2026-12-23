@@ -39,7 +39,11 @@ in {
         HTML_CONTENT_SIZE_INLINE_THRESHOLD_BYTES = "65536";
       };
     };
-    services.meilisearch.listenPort = cfg.searchPort;
+    services.meilisearch = {
+      listenPort = cfg.searchPort;
+      # Default is 2/3 of guest RAM while indexing; bookmarks index fine in less.
+      settings.max_indexing_memory = lib.mkDefault "256 MiB";
+    };
 
     systemd.services = {
       karakeep-web.serviceConfig = {

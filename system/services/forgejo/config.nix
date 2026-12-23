@@ -74,6 +74,13 @@ in {
       };
 
       services = {
+        # Small single-app database; stock sizing assumes a dedicated server.
+        postgresql.settings = {
+          shared_buffers = lib.mkDefault "64MB";
+          autovacuum_max_workers = lib.mkDefault 1;
+          autovacuum_work_mem = lib.mkDefault "32MB";
+        };
+
         forgejo = {
           enable = true;
           # Use Forgejo 16 or later for Zoekt.

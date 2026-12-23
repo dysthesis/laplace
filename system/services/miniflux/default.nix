@@ -23,6 +23,13 @@ in {
 
     sops.secrets.miniflux_admin = {};
 
+    # Small single-app database; stock sizing assumes a dedicated server.
+    services.postgresql.settings = {
+      shared_buffers = lib.mkDefault "64MB";
+      autovacuum_max_workers = lib.mkDefault 1;
+      autovacuum_work_mem = lib.mkDefault "32MB";
+    };
+
     services.miniflux = {
       enable = true;
       config = {

@@ -36,6 +36,12 @@ in {
     # Redis job-queue snapshots; reset at boot as before.
     mnemosyne.volatileDirs = lib.optional config.services.immich.redis.enable "/var/lib/redis-immich";
 
+    # Keep stock shared_buffers for vector search; only trim autovacuum.
+    services.postgresql.settings = {
+      autovacuum_max_workers = lib.mkDefault 1;
+      autovacuum_work_mem = lib.mkDefault "32MB";
+    };
+
     # Pin UID and GID so persisted media ownership survives root resets.
     users.users.immich.uid = 997;
     users.groups.immich.gid = 997;
