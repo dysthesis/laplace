@@ -26,6 +26,19 @@ in {
       enable = true;
       package = pkgs.unstable.karakeep;
       browser.port = cfg.browserPort;
+      # Upstream adds headless/sandbox flags; trim idle desktop subsystems.
+      browser.exe = toString (pkgs.writeShellScript "karakeep-chromium" ''
+        exec ${pkgs.chromium}/bin/chromium ${lib.escapeShellArgs [
+          "--disable-background-networking"
+          "--disable-component-update"
+          "--disable-sync"
+          "--disable-extensions"
+          "--disable-default-apps"
+          "--no-first-run"
+          "--disable-breakpad"
+          "--disable-features=SpareRendererForSitePerProcess,Translate,MediaRouter,OptimizationHints"
+        ]} "$@"
+      '');
       extraEnvironment = {
         # Next.js standalone defaults to 0.0.0.0, which permits connections outside the tailnet.
         HOSTNAME = cfg.listenAddress;
@@ -46,9 +59,13 @@ in {
     };
 
     systemd.services = {
-      karakeep-web.serviceConfig = {
-        Restart = "on-failure";
-        RestartSec = "10s";
+      karakeep-web = {
+        # Node sizes old-space from guest RAM; the Next.js server needs a few hundred MiB.
+        environment.NODE_OPTIONS = "--max-old-space-size=1024";
+        serviceConfig = {
+          Restart = "on-failure";
+          RestartSec = "10s";
+        };
       };
       karakeep-workers.serviceConfig = {
         Restart = "on-failure";
