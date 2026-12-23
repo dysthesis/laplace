@@ -472,6 +472,7 @@ in {
               "httpListenAddr" = socket listeners.metricsAlertPort;
               "remoteRead.url" = metricsUrl;
               "remoteWrite.url" = metricsUrl;
+              "memory.allowedPercent" = 20;
             };
             rules = import ./rules/metrics.nix {inherit (cfg) expectedHosts minecraftHost;};
           };
@@ -484,6 +485,7 @@ in {
               "remoteRead.url" = metricsUrl;
               "remoteWrite.url" = metricsUrl;
               "rule.defaultRuleType" = "vlogs";
+              "memory.allowedPercent" = 20;
             };
             rules = import ./rules/logs.nix;
           };
@@ -727,6 +729,7 @@ in {
         in
           nameValuePair "vmagent-ingress-${name}" {
             description = "Bounded metrics ingress for ${name}";
+            environment.GOMEMLIMIT = "200MiB";
             wantedBy = ["multi-user.target"];
             after = ["network.target" "victoriametrics.service"];
             serviceConfig = {
@@ -743,7 +746,7 @@ in {
                 "-remoteWrite.maxDiskUsagePerURL=500MiB"
                 "-remoteWrite.maxHourlySeries=10000"
                 "-remoteWrite.maxDailySeries=20000"
-                "-remoteWrite.queues=2"
+                "-remoteWrite.queues=1"
                 "-maxInsertRequestSize=16MiB"
                 "-maxConcurrentInserts=2"
                 "-insert.maxQueueDuration=5s"

@@ -220,6 +220,7 @@ in {
             "-remoteWrite.maxDiskUsagePerURL=500MiB"
             "-remoteWrite.maxHourlySeries=10000"
             "-remoteWrite.maxDailySeries=20000"
+            "-remoteWrite.queues=1"
             "-promscrape.maxScrapeSize=8MiB"
             "-memory.allowedPercent=25"
             "-maxLabelsPerTimeseries=40"
@@ -232,6 +233,8 @@ in {
       };
 
       systemd.services.vmagent = {
+        # Soft limit below MemoryMax so Go GCs before the OOM killer acts.
+        environment.GOMEMLIMIT = "100MiB";
         serviceConfig = {
           LoadCredential = optionals (cfg.metrics.keyFile != null) [
             "client_key:${cfg.metrics.keyFile}"
