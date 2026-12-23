@@ -33,6 +33,8 @@ in {
       cfg.postgresqlPersistenceRoot
       "/var/cache/immich"
     ];
+    # Redis job-queue snapshots; reset at boot as before.
+    mnemosyne.volatileDirs = lib.optional config.services.immich.redis.enable "/var/lib/redis-immich";
 
     # Pin UID and GID so persisted media ownership survives root resets.
     users.users.immich.uid = 997;

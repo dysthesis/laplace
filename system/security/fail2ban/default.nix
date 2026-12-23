@@ -9,7 +9,7 @@
 in {
   options.laplace.security.fail2ban.enable = mkEnableOption "Whether or not to enable fail2ban";
   config = mkIf cfg.enable {
-    mnemosyne.volatileDirs = ["/var/log/fail2ban"];
+    mnemosyne.volatileDirs = ["/var/log/fail2ban" "/var/lib/fail2ban"];
     services.fail2ban = {
       enable = true;
       ignoreIP = [

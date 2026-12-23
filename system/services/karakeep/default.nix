@@ -15,6 +15,8 @@ in {
     # settings.env contains NEXTAUTH_SECRET. Meilisearch contains the index.
     # Persist the two directories to keep login sessions and prevent a new index build at each boot.
     mnemosyne.dirs = ["/var/lib/karakeep" "/var/lib/private/meilisearch"];
+    # Next.js cache and crawler Chromium profile grow unbounded; still reset at boot.
+    mnemosyne.volatileDirs = ["/var/cache/karakeep" "/var/lib/private/karakeep-browser" "/var/cache/private/karakeep-browser"];
 
     # pnpm is a build-time dependency. An override of its insecure marker rebuilds Karakeep from source.
     # Remove this exception when nixpkgs uses pnpm 10.
