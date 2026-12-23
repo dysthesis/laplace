@@ -1,19 +1,13 @@
 nixpkgs:
 nixpkgs.lib.extend (
   final: _prev: let
-    inherit (builtins) readDir attrNames;
-
     getModuleDirs = dir:
-      dir
-      |> readDir
-      |> final.filterAttrs (name: type: type == "directory" && builtins.pathExists "${dir}/${name}/default.nix")
-      |> attrNames;
+      builtins.attrNames (final.filterAttrs
+        (name: type: type == "directory" && builtins.pathExists (dir + "/${name}/default.nix"))
+        (builtins.readDir dir));
 
     # Path addition keeps the flake context for relative imports.
-    importInDirectory = dir:
-      dir
-      |> getModuleDirs
-      |> map (module: dir + "/${module}");
+    importInDirectory = dir: map (module: dir + "/${module}") (getModuleDirs dir);
   in {
     components = import ../../system/display/components.nix;
     laplace = {
