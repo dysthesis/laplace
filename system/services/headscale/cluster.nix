@@ -37,7 +37,6 @@ in {
       };
     };
   };
-  endpointNames = ["app" "https" "http"];
   endpoints = {instance, ...}: let
     frontend = port: {
       host = instance.settings.frontendHost;

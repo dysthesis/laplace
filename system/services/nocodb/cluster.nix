@@ -2,7 +2,6 @@
   common = import ../service-common.nix {inherit lib;};
 in {
   settings = import ./settings.nix {inherit lib;};
-  endpointNames = ["app"];
   endpoints = {instance, ...}: {
     # This domain publishes DNS and the site URL without a Caddy virtual host.
     app = {

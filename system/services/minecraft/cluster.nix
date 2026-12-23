@@ -3,7 +3,6 @@
 in {
   # Keep only machine-level settings. Retirement owns the loader, mods and Java.
   settings = import ./settings.nix {inherit lib;};
-  endpointNames = ["game" "voice" "https" "http"];
   endpoints = {instance, ...}:
     common.webEndpoints instance
     // {

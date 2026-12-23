@@ -25,7 +25,6 @@
 in {
   inherit endpoints;
   settings = {inherit (common) domain;};
-  endpointNames = ["rpc" "https" "peer" "peer-udp"];
   resources = _: [
     {
       kind = "path";

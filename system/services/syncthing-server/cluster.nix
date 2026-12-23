@@ -20,7 +20,6 @@ in {
       description = "Tailnet node identities permitted to reach the otherwise unauthenticated GUI.";
     };
   };
-  endpointNames = ["app" "https" "http" "transfer" "transfer-quic" "discovery"];
   endpoints = {instance, ...}:
     common.webEndpoints instance
     // {

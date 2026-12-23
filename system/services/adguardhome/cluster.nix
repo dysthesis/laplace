@@ -11,7 +11,6 @@ in {
         description = "Tailnet node identity used by the existing per-client allow rule.";
       };
     };
-  endpointNames = ["app" "https" "dns" "dns-tcp" "dns-lan" "dns-tcp-lan"];
   endpoints = {instance, ...}: let
     dns = {
       host = instance.host;

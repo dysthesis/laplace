@@ -21,7 +21,6 @@ in {
       description = "Use the active colocated Karakeep Chromium endpoint for feed fetching.";
     };
   };
-  endpointNames = ["app" "direct" "https" "http" "postgresql"];
   endpoints = {instance, ...}: let
     app = common.appEndpoint instance // {shared = "miniflux";};
   in

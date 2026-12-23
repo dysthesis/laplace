@@ -16,7 +16,6 @@ in {
       default = "/var/lib/couchdb";
     };
   };
-  endpointNames = ["app" "https" "http" "node" "epmd"];
   endpoints = {instance, ...}:
     common.webEndpoints instance
     // {

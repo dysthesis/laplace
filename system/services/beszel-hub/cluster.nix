@@ -16,7 +16,6 @@ in {
       description = "Existing hub public SSH identity trusted by pull-mode machine agents.";
     };
   };
-  endpointNames = ["app" "https" "http"];
   endpoints = {instance, ...}: common.webEndpoints instance // {app = common.appEndpoint instance;};
   resources = _instance: [
     {

@@ -12,7 +12,6 @@ in {
       default = "127.0.0.1";
     };
   };
-  endpointNames = ["app" "https" "http"];
   endpoints = {instance, ...}: common.webEndpoints instance // {app = common.appEndpoint instance;};
   resources = _instance: [
     {

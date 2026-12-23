@@ -24,7 +24,6 @@
 in {
   inherit endpoints;
   settings = {inherit (common) domain;};
-  endpointNames = ["app" "https"];
   resources = _:
     map (value: {
       kind = "path";

@@ -16,7 +16,6 @@ in {
       default = ["nix:host"];
     };
   };
-  endpointNames = [];
   endpoints = _: {};
   resources = _: [
     {

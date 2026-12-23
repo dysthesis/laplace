@@ -2,7 +2,6 @@
   common = import ../service-common.nix {inherit lib;};
 in {
   settings = import ./settings.nix {inherit lib;};
-  endpointNames = ["app" "https" "http" "browser" "meilisearch"];
   endpoints = {instance, ...}:
     common.webEndpoints instance
     // {

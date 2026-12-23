@@ -1,6 +1,5 @@
 {lib}: {
   settings = import ./settings.nix {inherit lib;};
-  endpointNames = ["app" "aurral" "request" "https" "http" "flaresolverr" "prowlarr" "lidarr" "slskd" "soulseek"];
   endpoints = {instance, ...}: let
     local = port: {
       host = instance.host;

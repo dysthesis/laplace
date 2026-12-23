@@ -21,7 +21,6 @@ in {
       default = 8923;
     };
   };
-  endpointNames = ["app" "https" "http" "anubis"];
 
   endpoints = {instance, ...}: let
     inherit (instance) settings;
