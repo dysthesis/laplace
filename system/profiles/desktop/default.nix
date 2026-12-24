@@ -78,12 +78,22 @@
 in {
   config = mkIf (elem "desktop" cfg) {
     laplace.harden = lib.mkDefault ["malloc" "kernel"];
+    # Keep Nix background work out of the interactive session's way.
+    nix = {
+      daemonCPUSchedPolicy = "batch";
+      daemonIOSchedClass = "idle";
+    };
     # Permit Zotero LAN synchronisation and discovery.
     networking.firewall = {
       allowedTCPPorts = [23319];
       allowedUDPPorts = [23319];
     };
     systemd = {
+      # Root runs nix-collect-garbage directly, outside the daemon.
+      services.nix-gc.serviceConfig = {
+        CPUSchedulingPolicy = "idle";
+        IOSchedulingClass = "idle";
+      };
       user.services = {
         syncthing = {
           enable = true;
