@@ -114,6 +114,12 @@ in {
           description = "Syncthing";
           wantedBy = ["default.target"];
           unitConfig.PartOf = ["default.target"];
+          # Background sync yields to the session.
+          serviceConfig = {
+            Nice = 10;
+            CPUSchedulingPolicy = "batch";
+            IOSchedulingClass = "idle";
+          };
 
           script = ''
             ${lib.getExe pkgs.syncthing} serve \
