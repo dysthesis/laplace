@@ -11,10 +11,13 @@
     inherit (pkgs) lib;
     inherit pkgs;
   };
+  zen = inputs.zen-browser.packages.${system}.default.override {
+    extraPrefsFiles = [(pkgs.callPackage ./user-js.nix {})];
+  };
 in
   mkNixPak {
     config = {sloth, ...}: {
-      app.package = inputs.zen-browser.packages.${system}.default;
+      app.package = zen;
       app.extraEntrypoints = [
         "/bin/zen-beta"
       ];
@@ -80,7 +83,7 @@ in
             (sloth.concat' sloth.xdgConfigHome "/gtk-4.0")
             (sloth.concat' sloth.xdgConfigHome "/dconf")
             [
-              "${inputs.zen-browser.packages.${system}.default}/lib/firefox"
+              "${zen}/lib/firefox"
               "/app/etc/firefox"
             ]
           ];
