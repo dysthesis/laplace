@@ -95,6 +95,8 @@ in {
       daemonCPUSchedPolicy = "batch";
       daemonIOSchedClass = "idle";
     };
+    # IO priority classes need a priority-aware scheduler; none ignores them.
+    hardware.block.defaultScheduler = lib.mkDefault "mq-deadline";
     # Permit Zotero LAN synchronisation and discovery.
     networking.firewall = {
       allowedTCPPorts = [23319];
