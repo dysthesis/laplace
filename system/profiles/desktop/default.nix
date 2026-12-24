@@ -84,6 +84,12 @@ in {
       memoryPercent = lib.mkDefault 100;
       residentPercent = lib.mkDefault 25;
     };
+    # Byte limits replace the ratio defaults, which scale with RAM; bounded
+    # writeback bursts keep the session responsive during large writes.
+    boot.kernel.sysctl = {
+      "vm.dirty_background_bytes" = lib.mkDefault 67108864;
+      "vm.dirty_bytes" = lib.mkDefault 268435456;
+    };
     # Keep Nix background work out of the interactive session's way.
     nix = {
       daemonCPUSchedPolicy = "batch";
