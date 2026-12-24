@@ -5,6 +5,8 @@
 }: {
   config = {
     boot.binfmt.emulatedSystems = ["aarch64-linux"];
+    # Mains-powered desktop: woken tasks preempt at once, not at the next preemption point.
+    boot.kernelParams = ["preempt=full"];
     programs.ccache.enable = true;
     environment.systemPackages = with pkgs; [
       android-tools
