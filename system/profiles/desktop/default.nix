@@ -78,12 +78,6 @@
 in {
   config = mkIf (elem "desktop" cfg) {
     laplace.harden = lib.mkDefault ["malloc" "kernel"];
-    # Size is uncompressed capacity; the resident cap bounds RAM held by
-    # incompressible pages, overflow goes to disk swap.
-    laplace.zram = {
-      memoryPercent = lib.mkDefault 100;
-      residentPercent = lib.mkDefault 25;
-    };
     # Byte limits replace the ratio defaults, which scale with RAM; bounded
     # writeback bursts keep the session responsive during large writes.
     boot.kernel.sysctl = {
