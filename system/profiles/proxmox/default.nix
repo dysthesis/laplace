@@ -113,6 +113,12 @@ in {
     # A second /tmp tmpfs bypasses rootTmpfsSize on the tmpfs root.
     boot.tmp.useTmpfs = mkForce false;
 
+    # khugepaged collapses only fully populated ranges, so madvised heaps
+    # (Go, JVM, PostgreSQL) do not pin up to 2 MiB of zero pages each.
+    systemd.tmpfiles.rules = [
+      "w /sys/kernel/mm/transparent_hugepage/khugepaged/max_ptes_none - - - - 0"
+    ];
+
     services = {
       qemuGuest.enable = true;
 
@@ -209,6 +215,8 @@ in {
         mountOptions = [
           "size=${rootTmpfsSize}"
           "mode=755"
+          # Pin 4 KiB pages: huge tmpfs pages round small files up to 2 MiB of RAM.
+          "huge=never"
           "defaults"
         ];
       };
