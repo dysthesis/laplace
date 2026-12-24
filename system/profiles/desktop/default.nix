@@ -78,6 +78,12 @@
 in {
   config = mkIf (elem "desktop" cfg) {
     laplace.harden = lib.mkDefault ["malloc" "kernel"];
+    # Size is uncompressed capacity; the resident cap bounds RAM held by
+    # incompressible pages, overflow goes to disk swap.
+    laplace.zram = {
+      memoryPercent = lib.mkDefault 100;
+      residentPercent = lib.mkDefault 25;
+    };
     # Keep Nix background work out of the interactive session's way.
     nix = {
       daemonCPUSchedPolicy = "batch";
