@@ -82,7 +82,11 @@ in
             (sloth.concat' (sloth.env "XDG_RUNTIME_DIR") "/pcscd")
 
             (sloth.concat' sloth.xdgConfigHome "/zen")
-            (sloth.concat' sloth.homeDir "/.zen")
+            # Zen hardcodes ~/.zen; the mutable profile lives in XDG state.
+            [
+              (sloth.mkdir (sloth.concat' sloth.xdgStateHome "/zen"))
+              (sloth.concat' sloth.homeDir "/.zen")
+            ]
             (sloth.concat' sloth.homeDir "/Downloads")
             (sloth.concat' sloth.runtimeDir "/bus")
             (sloth.concat' sloth.runtimeDir "/dconf")
