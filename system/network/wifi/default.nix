@@ -25,10 +25,14 @@ in {
         plugins = with pkgs; [
           networkmanager-openvpn
         ];
-        unmanaged = [
-          "docker0"
-          "rndis0"
-        ];
+        # VLAN parents are owned by networking.vlans/dhcpcd; NM would
+        # otherwise sit in untagged DHCP on them forever.
+        unmanaged =
+          [
+            "docker0"
+            "rndis0"
+          ]
+          ++ lib.unique (lib.mapAttrsToList (_: v: v.interface) config.networking.vlans);
         wifi = {
           macAddress = "random";
           powersave = true;
