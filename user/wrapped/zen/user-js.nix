@@ -1,5 +1,5 @@
-# arkenfox 140.0 plus local overrides, applied through autoconfig
-# (mozilla.cfg). pref() there sets user values on every start, like user.js.
+# arkenfox 140.0 plus local overrides as autoconfig (mozilla.cfg). pref()
+# there sets user values on every start, as user.js does.
 {
   fetchurl,
   runCommand,
@@ -12,4 +12,5 @@ in
   runCommand "zen-arkenfox.cfg" {} ''
     echo 'var user_pref = pref;' > $out
     cat ${arkenfox} ${./user-overrides.js} >> $out
+    echo 'pref("laplace.autoconfig.loaded", true);' >> $out
   ''

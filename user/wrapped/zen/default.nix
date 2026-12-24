@@ -11,9 +11,22 @@
     inherit (pkgs) lib;
     inherit pkgs;
   };
-  zen = inputs.zen-browser.packages.${system}.default.override {
+  wrapped = inputs.zen-browser.packages.${system}.default.override {
     extraPrefsFiles = [(pkgs.callPackage ./user-js.nix {})];
   };
+  # Gecko takes its install dir from the resolved binary. wrapFirefox only
+  # copies binaries named after the launcher (zen-beta), so Zen's real ones
+  # stay links into the unwrapped package and the wrapper's prefs are ignored.
+  zen = wrapped.overrideAttrs (old: {
+    buildCommand =
+      old.buildCommand
+      + ''
+        for f in zen zen-bin; do
+          t="$out/lib/${wrapped.unwrapped.libName}/$f"
+          cp --remove-destination "$(readlink -f "$t")" "$t"
+        done
+      '';
+  });
 in
   mkNixPak {
     config = {sloth, ...}: {
