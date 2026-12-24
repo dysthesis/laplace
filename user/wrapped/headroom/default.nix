@@ -28,6 +28,12 @@ in
           "return HeadroomMCPServer(proxy_url=proxy_url)" \
           'return HeadroomMCPServer(proxy_url=proxy_url, check_proxy=os.environ.get("HEADROOM_MCP_CHECK_PROXY", "1").lower() not in ("0", "false", "off"))'
 
+      # Anthropic SDK clients probe HEAD /api/hello every few seconds; log it at DEBUG like the health probes.
+      substituteInPlace headroom/proxy/server.py \
+        --replace-fail \
+          'logging.DEBUG if method == "GET" and path in _HEALTH_PROBE_PATHS else logging.INFO' \
+          'logging.DEBUG if (method == "GET" and path in _HEALTH_PROBE_PATHS) or (method in ("GET", "HEAD") and path == "/api/hello") else logging.INFO'
+
       # Disable the external beacon and local telemetry in the source so environment variables cannot enable them.
       cat > headroom/telemetry/beacon.py <<'PY'
 
