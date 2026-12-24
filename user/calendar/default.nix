@@ -28,6 +28,10 @@ in {
       serviceConfig = {
         Type = "oneshot";
         ExecStart = "${sync}";
+        # Background sync yields to the session.
+        Nice = 10;
+        CPUSchedulingPolicy = "batch";
+        IOSchedulingClass = "idle";
       };
     };
 
