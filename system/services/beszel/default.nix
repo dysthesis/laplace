@@ -108,6 +108,8 @@ in {
           }
         ];
         services.beszel.agent.enable = true;
+        # Halve Go heap headroom over the live set; costs GC CPU only.
+        systemd.services.beszel-agent.environment.GOGC = "50";
       }
 
       # Push mode uses no inbound port.

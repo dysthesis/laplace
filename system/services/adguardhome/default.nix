@@ -13,6 +13,8 @@ in {
   config = mkIf cfg.enable {
     # Persist DNS rewrites and accounts from the web interface.
     mnemosyne.dirs = ["/var/lib/private/AdGuardHome"];
+    # Halve Go heap headroom over the live set; costs GC CPU only.
+    systemd.services.adguardhome.environment.GOGC = "50";
 
     services.adguardhome = {
       enable = true;

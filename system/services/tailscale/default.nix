@@ -62,6 +62,8 @@ in {
     systemd.services.tailscaled.serviceConfig.Environment = [
       "TS_DEBUG_FIREWALL_MODE=nftables"
     ];
+    # Halve Go heap headroom over the live set; costs GC CPU only.
+    systemd.services.tailscaled.environment.GOGC = "50";
 
     # tailscaled starts the tunnel itself. A network-online wait delays boot.
     systemd.network.wait-online.enable = false;

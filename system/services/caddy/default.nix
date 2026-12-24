@@ -64,6 +64,8 @@ in {
       # Persist ACME state to prevent reissue rate-limit errors.
       mnemosyne.dirs = ["/var/lib/caddy"];
       mnemosyne.volatileDirs = [config.services.caddy.logDir];
+      # Halve Go heap headroom over the live set; costs GC CPU only.
+      systemd.services.caddy.environment.GOGC = "50";
     }
 
     (mkIf cfg.cloudflare.enable {

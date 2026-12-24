@@ -66,6 +66,9 @@ in {
       };
     };
 
+    # Halve Go heap headroom over the live set; costs GC CPU only.
+    systemd.services.headscale.environment.GOGC = "50";
+
     networking.firewall.allowedTCPPorts = mkIf cfg.openFirewall [cfg.port];
   };
 }
