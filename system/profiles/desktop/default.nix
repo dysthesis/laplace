@@ -94,6 +94,9 @@ in {
     nix = {
       daemonCPUSchedPolicy = "batch";
       daemonIOSchedClass = "idle";
+      # Bound concurrent builds so memory peaks stay bounded; each build
+      # still uses all cores.
+      settings.max-jobs = lib.mkDefault 4;
     };
     # IO priority classes need a priority-aware scheduler; none ignores them.
     hardware.block.defaultScheduler = lib.mkDefault "mq-deadline";
