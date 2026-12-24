@@ -88,8 +88,8 @@ in {
     nix = {
       daemonCPUSchedPolicy = "batch";
       daemonIOSchedClass = "idle";
-      # Bound concurrent builds so memory peaks stay bounded; each build
-      # still uses all cores.
+      # Fewer concurrent builds lower memory peaks; each build still uses
+      # all cores, so up to 4 x nproc compiler threads remain possible.
       settings.max-jobs = lib.mkDefault 4;
     };
     # IO priority classes need a priority-aware scheduler; none ignores them.
