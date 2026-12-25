@@ -17,8 +17,9 @@ update FLAKE="":
 # Manage source pins for wrapped packages.
 mod pins ".just/pins.just"
 
+# Low CPU/IO weight so a rebuild yields to the session.
 rebuild:
-  nh os switch
+  systemd-run --user --scope --quiet --same-dir -p CPUWeight=20 -p IOWeight=20 -- nh os switch
 
 pull:
   #!/usr/bin/env sh
