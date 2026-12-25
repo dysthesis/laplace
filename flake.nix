@@ -180,7 +180,9 @@
 
     iosevka-cadmus = {
       url = "github:dysthesis/iosevka-cadmus";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      # Follow nixpkgs-unstable again once iosevka builds with npm from Node 27
+      # (NixOS/nixpkgs#607212: npm rejects `--targets`).
+      inputs.nixpkgs.url = "github:NixOS/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
     };
 
     colmena.url = "github:nix-community/colmena";
@@ -193,6 +195,7 @@
     jormungandr = {
       url = "github:dysthesis/jormungandr";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.iosevka-cadmus.follows = "iosevka-cadmus";
     };
 
     sonora = {

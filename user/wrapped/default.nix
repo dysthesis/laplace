@@ -33,7 +33,8 @@
   in {
     configured = rec {
       ytsub = callPackage ./ytsub {inherit (pkgs.unstable) ytsub;};
-      headroom = callPackage ./headroom {inherit (pkgs.unstable) python314Packages;};
+      # Keep GPU builds out of ONNX Runtime and safetensors' Torch tests.
+      headroom = callPackage ./headroom {inherit (pkgs.unstableCpu) python314Packages;};
       subtui = callPackage ./subtui {};
       opencode = callPackage ./opencode {};
       open-code-review = callPackage ./open-code-review {pkgs = pkgs.unstable;};

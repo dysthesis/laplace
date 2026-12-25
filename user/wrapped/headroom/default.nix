@@ -11,7 +11,7 @@
   pin = (import ../npins).headroom {inherit pkgs;};
 in
   python314Packages.buildPythonApplication (finalAttrs: {
-    pname = "headroom";
+    pname = "headroom-ai";
     version = lib.removePrefix "v" pin.version;
     pyproject = true;
 

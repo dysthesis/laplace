@@ -1,8 +1,7 @@
 # Remove the mistral-common override when nixpkgs-unstable has version 1.11 or newer.
-inputs: final: _prev: {
-  unstable = import inputs.nixpkgs-unstable {
+inputs: final: _prev: let
+  args = {
     system = final.stdenv.hostPlatform.system;
-    inherit (final) config;
     overlays = [
       (unstableFinal: unstablePrev: {
         # MIOpen 7.2.3 and 7.2.4 use these inputs only for identical KDBs.
@@ -35,6 +34,10 @@ inputs: final: _prev: {
           (unstablePrev.pythonPackagesExtensions or [])
           ++ [
             (pythonFinal: pythonPrev: {
+              # Breaks a cycle: mocket tests -> fastapi tests -> logfire -> OTLP
+              # exporters -> mocket.
+              mocket = pythonPrev.mocket.overridePythonAttrs {doCheck = false;};
+
               # Remove these OpenTelemetry backports once nixpkgs has API >= 1.45.2.
               opentelemetry-api = pythonPrev.opentelemetry-api.overridePythonAttrs rec {
                 version = "1.45.2";
@@ -127,4 +130,12 @@ inputs: final: _prev: {
       })
     ];
   };
+  mkUnstable = config: import inputs.nixpkgs-unstable (args // {inherit config;});
+in {
+  unstable = mkUnstable final.config;
+  unstableCpu = mkUnstable (final.config
+    // {
+      rocmSupport = false;
+      cudaSupport = false;
+    });
 }
