@@ -77,6 +77,7 @@ in
               (sloth.envOr "WAYLAND_DISPLAY" "no")
             ])
             (sloth.concat' sloth.xdgCacheHome "/mesa_shader_cache")
+            (sloth.mkdir (sloth.concat' sloth.xdgCacheHome "/zen"))
 
             (sloth.concat' (sloth.env "XDG_RUNTIME_DIR") "/gnupg")
             (sloth.concat' (sloth.env "XDG_RUNTIME_DIR") "/pcscd")
