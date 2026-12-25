@@ -105,6 +105,20 @@ in {
         CPUSchedulingPolicy = "idle";
         IOSchedulingClass = "idle";
       };
+      # Setting a weight enables the cpu controller in app.slice, so each app
+      # gets a fair share instead of competing thread by thread. Prefix
+      # drop-ins also apply to transient scopes (systemd >= 253).
+      user.units = lib.genAttrs ["app-.scope" "app-.service"] (n: {
+        overrideStrategy = "asDropin";
+        text = ''
+          [${
+            if lib.hasSuffix ".scope" n
+            then "Scope"
+            else "Service"
+          }]
+          CPUWeight=100
+        '';
+      });
       user.services = {
         syncthing = {
           enable = true;
@@ -116,6 +130,7 @@ in {
             Nice = 10;
             CPUSchedulingPolicy = "batch";
             IOSchedulingClass = "idle";
+            CPUWeight = 20;
           };
 
           script = ''

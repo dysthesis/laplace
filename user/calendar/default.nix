@@ -32,6 +32,7 @@ in {
         Nice = 10;
         CPUSchedulingPolicy = "batch";
         IOSchedulingClass = "idle";
+        CPUWeight = 20;
       };
     };
 
