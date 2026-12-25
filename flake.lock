@@ -835,11 +835,11 @@
         "systems": "systems_3"
       },
       "locked": {
-        "lastModified": 1798091108,
-        "narHash": "sha256-jZCmbUN0koyCTgTX5vmhxy9l/EXxGmfPH2LaigdxvnI=",
+        "lastModified": 1798176900,
+        "narHash": "sha256-gWkemo1rjglLRDrYQkfVh3PtDx+42Sn2KkVFYPD55G8=",
         "owner": "Infinidoge",
         "repo": "nix-minecraft",
-        "rev": "156dcd0d96acf10792bf6cc0074e93ee6fc5f7b9",
+        "rev": "d09a6dfd1ac953234ff8fe3139786609b5ef7ad7",
         "type": "github"
       },
       "original": {
@@ -1020,11 +1020,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1797460341,
-        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "lastModified": 1798133650,
+        "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
         "type": "github"
       },
       "original": {
@@ -1260,8 +1260,8 @@
         ]
       },
       "locked": {
-        "lastModified": 1798102630,
-        "narHash": "sha256-vFZBLLIb0NLis94O+qNnNWtQJyp4+zk02SvdsiVlLQs=",
+        "lastModified": 1798157412,
+        "narHash": "sha256-0F+3e94trXSndQ4FwJAfa+3st8T4THDBXB9/RozUVpM=",
         "path": "/home/demiurge/Documents/Projects/pi",
         "type": "path"
       },
@@ -1281,11 +1281,11 @@
         "treefmt-nix": "treefmt-nix_6"
       },
       "locked": {
-        "lastModified": 1798070673,
-        "narHash": "sha256-W9RZbkIoYB+Pd5kjgFLyg9z469yYfpXWCCd90jmwIO0=",
+        "lastModified": 1798196674,
+        "narHash": "sha256-Z59o9f+n2Ubps0eGKCiY/k+MQM3tdE1DW02rFBuUSsE=",
         "owner": "dysthesis",
         "repo": "poincare",
-        "rev": "9a9297b7cc214d69bee901d7077c5d78d2729820",
+        "rev": "7877554d7a9edf007708d40b5e7ee33426dc4cbc",
         "type": "github"
       },
       "original": {
@@ -1393,11 +1393,11 @@
         "treefmt-nix": "treefmt-nix_7"
       },
       "locked": {
-        "lastModified": 1798153669,
-        "narHash": "sha256-fGtG5kzxyx5lFHUDxtEZG6vc6f5ZABZjqNvWj5WKwgU=",
+        "lastModified": 1798170196,
+        "narHash": "sha256-OLtuaZ4m8yvfz4WORhkdeG0DLphQXPNPS4AKEHRGv7A=",
         "owner": "dysthesis",
         "repo": "retirement",
-        "rev": "89aab01cd93f663b0064b2ef15b0155cd209d912",
+        "rev": "6cbfeb64cff5a26bd0059b94f65d9b6b1640dbf9",
         "type": "github"
       },
       "original": {
@@ -1555,11 +1555,11 @@
         "rust-overlay": "rust-overlay_4"
       },
       "locked": {
-        "lastModified": 1798075973,
-        "narHash": "sha256-hiSMnUvHKeNOGxJV663LEvZyNmwagC6dreFyDEUeXOg=",
+        "lastModified": 1798162296,
+        "narHash": "sha256-mLRYKcYF8D7DRwSxiGU7TdY2F+4PiQC76HfFA6vZmZw=",
         "owner": "sonorahq",
         "repo": "sonora",
-        "rev": "b614c80743a9de2c08386abe15a0c9afea7893e8",
+        "rev": "c0e4bfe3a7c3806d5d7b854f294d0be347475c3b",
         "type": "github"
       },
       "original": {
