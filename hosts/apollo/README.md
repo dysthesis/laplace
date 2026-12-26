@@ -4,7 +4,12 @@
 
 Apply the Headscale policy and DNS records on Bifrost as well as Apollo's
 configuration. Before first start, close desktop Calibre and back up the
-whole library. With podman-books stopped and persistent storage mounted,
+whole library. Before the first live switch, create the persistent directories
+on Apollo as root:
+
+    mkdir -p -m 0700 /nix/persist/{srv/books,var/lib/{calibre-web-automated,shelfmark}}
+
+With both book containers stopped and persistent storage mounted,
 put a **copy** in `/srv/books/library` with `metadata.db` at its root.
 Never merge two libraries or point desktop Calibre at the live copy.
 
@@ -17,6 +22,20 @@ Never merge two libraries or point desktop Calibre at the live copy.
    formats before importing more.
 3. Create a local download-only user for KOReader. Add
    `https://books.dysthesis.com/opds` as its OPDS catalogue.
+
+### Requests
+
+Open https://books.dysthesis.com/shelfmark/ from an owner device. Kobo
+must get HTTP 403 there. Test the Calibre library check in Settings against
+an existing book. Shelfmark reads the library but writes only to ingest.
+
+Use Open Library for discovery and IRC for releases. For LibGen, add a
+working mirror in Settings. Pick EPUB first across sources, then PDF only
+if no suitable EPUB exists. The format list filters results, not their
+order. For textbooks check the ISBN and edition, even on an owned match.
+
+Back up /srv/books/library and both application state directories with
+both containers stopped. Persistence alone is not a backup.
 
 ## Music
 

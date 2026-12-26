@@ -1,32 +1,32 @@
 {lib}: let
   common = import ../service-common.nix {inherit lib;};
   state = "/var/lib/calibre-web-automated";
+  shelfmarkState = "/var/lib/shelfmark";
   root = "/srv/books";
+  dirs = [state shelfmarkState root];
 in {
   settings = {inherit (common) domain;};
-  endpoints = {instance, ...}: {
-    inherit (common.webEndpoints instance) https;
-    app = {
+  endpoints = {instance, ...}: let
+    local = port: {
+      inherit port;
       inherit (instance) host;
       protocol = "tcp";
-      port = 8083;
       listenAddress = "127.0.0.1";
       scope = "loopback";
     };
+  in {
+    inherit (common.webEndpoints instance) https;
+    app = local 8083;
+    shelfmark = local 8084;
   };
-  resources = _: [
-    {
+  resources = _:
+    map (value: {
       kind = "path";
-      value = state;
-    }
-    {
-      kind = "path";
-      value = root;
-      shared = "books";
-    }
-  ];
+      inherit value;
+    })
+    dirs;
   validate = common.validate "books";
-  activation = [["virtualisation" "oci-containers" "containers" "books" "autoStart"]];
+  activation = map (name: ["virtualisation" "oci-containers" "containers" name "autoStart"]) ["books" "shelfmark"];
   project = {
     instance,
     hostName,
@@ -36,7 +36,18 @@ in {
     pkgs,
     ...
   }: let
-    inherit (cluster.endpoints.books) app https;
+    inherit (cluster.endpoints.books) app shelfmark https;
+    owners = lib.filter (node: builtins.elem "owner-device" node.tags) (lib.attrValues cluster.nodes);
+    ownerIPs = lib.concatMap (node: [node.ip node.ip6]) owners;
+    prepare = name: dir: {
+      unitConfig.RequiresMountsFor = [dir root];
+      serviceConfig.RuntimeDirectory = name;
+      path = [pkgs.coreutils];
+      preStart = lib.mkBefore ''
+        install -d -m 0700 -o books -g books ${dir} ${root}/library ${root}/ingest
+        printf 'PUID=%s\nPGID=%s\n' "$(id -u books)" "$(id -g books)" > /run/${name}/identity.env
+      '';
+    };
   in
     lib.optionalAttrs (hostName == instance.host) {
       assertions = [
@@ -50,7 +61,7 @@ in {
         isSystemUser = true;
         group = "books";
       };
-      mnemosyne.dirs = [state root];
+      mnemosyne.dirs = dirs;
       laplace.docker.enable = true;
       virtualisation.oci-containers.containers.books = {
         image = "docker.io/crocodilestick/calibre-web-automated:v4.0.8@sha256:5e00373854247750cc3e4479b492ae09293ff5e06ed10177f226634d97888679";
@@ -62,15 +73,31 @@ in {
           "${root}/ingest:/cwa-book-ingest"
         ];
       };
-      systemd.services.podman-books = {
-        unitConfig.RequiresMountsFor = [state root];
-        serviceConfig.RuntimeDirectory = "books";
-        path = [pkgs.coreutils];
-        preStart = lib.mkBefore ''
-          install -d -m 0700 -o books -g books ${state} ${root}/{library,ingest}
-          printf 'PUID=%s\nPGID=%s\n' "$(id -u books)" "$(id -g books)" > /run/books/identity.env
-        '';
+      virtualisation.oci-containers.containers.shelfmark = {
+        image = "ghcr.io/calibrain/shelfmark:v1.9.1@sha256:6dfa08d02fa72876f3420d39ab482dbe9613a09998d00048dd9ae26b5a297267";
+        ports = ["${common.dial "127.0.0.1" shelfmark}:8084"];
+        environmentFiles = ["/run/shelfmark/identity.env"];
+        volumes = [
+          "${shelfmarkState}:/config"
+          "${root}/library:/calibre-library:ro"
+          "${root}/ingest:/books"
+        ];
+        environment = {
+          URL_BASE = "/shelfmark";
+          ONBOARDING = "false";
+          OPENLIBRARY_ENABLED = "true";
+          LIBRARY_CHECK_CALIBRE_ENABLED = "true";
+          SUPPORTED_FORMATS = "epub,pdf";
+          DIRECT_DOWNLOAD_ENABLED = "false";
+          LIBGEN_SEARCH_ENABLED = "true";
+          IRC_SERVER = "irc.irchighway.net";
+          IRC_CHANNEL = "ebooks";
+          IRC_SEARCH_BOT = "search";
+          IRC_NICK = "rill7p4x";
+        };
       };
+      systemd.services.podman-books = prepare "books" state;
+      systemd.services.podman-shelfmark = prepare "shelfmark" shelfmarkState;
       laplace.services.caddy.enable = true;
       services.caddy.virtualHosts.${https.domain} = {
         logFormat = null;
@@ -83,7 +110,15 @@ in {
           }
           route {
             ${common.denyOtherHTTPSClients cluster "books"}
-            reverse_proxy ${common.dial "127.0.0.1" app}
+            redir /shelfmark /shelfmark/ 308
+            handle /shelfmark/* {
+              @notOwner not remote_ip ${lib.concatStringsSep " " ownerIPs}
+              respond @notOwner 403
+              reverse_proxy ${common.dial "127.0.0.1" shelfmark}
+            }
+            handle {
+              reverse_proxy ${common.dial "127.0.0.1" app}
+            }
           }
         '';
       };

@@ -9,17 +9,26 @@
   books = let
     inherit (cluster) manifest;
     cfg = nixosConfigurations.apollo.config;
-    inherit (cfg.virtualisation.oci-containers.containers) books;
+    inherit (cfg.virtualisation.oci-containers.containers) books shelfmark;
     common = import ../../system/services/service-common.nix {inherit lib;};
     inherit (manifest.nodes) kobo;
     domain = manifest.endpoints.books.https.domain;
+    site = cfg.services.caddy.virtualHosts.${domain}.extraConfig;
+    ownerRule = lib.findFirst (lib.hasInfix "@notOwner not remote_ip") "" (lib.splitString "
+" site);
   in
     assert books.ports == ["127.0.0.1:8083:8083"];
     assert builtins.elem "/srv/books" cfg.mnemosyne.dirs;
     assert builtins.elem "/srv/books/library:/calibre-library" books.volumes;
     assert builtins.elem "/srv/books/ingest:/cwa-book-ingest" books.volumes;
     assert lib.all (ip: builtins.elem ip (common.httpsSourceIPs manifest "books")) [kobo.ip kobo.ip6];
-    assert lib.hasInfix (common.denyOtherHTTPSClients manifest "books") cfg.services.caddy.virtualHosts.${domain}.extraConfig;
+    assert lib.hasInfix (common.denyOtherHTTPSClients manifest "books") site;
+    assert shelfmark.ports == ["127.0.0.1:8084:8084"];
+    assert builtins.elem "/srv/books/library:/calibre-library:ro" shelfmark.volumes;
+    assert builtins.elem "/srv/books/ingest:/books" shelfmark.volumes;
+    assert shelfmark.environment.URL_BASE == "/shelfmark" && lib.hasInfix "handle /shelfmark/*" site;
+    assert lib.hasInfix "respond @notOwner 403" site;
+    assert lib.hasInfix manifest.nodes.phone.ip ownerRule && lib.all (ip: !(builtins.elem ip (lib.splitString " " ownerRule))) [kobo.ip kobo.ip6];
       pkgs.writeText "books-contract" "pass";
   suwayomi = let
     cfg = nixosConfigurations.apollo.config;
