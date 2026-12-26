@@ -23,7 +23,10 @@
     assert builtins.elem "/srv/books/ingest:/cwa-book-ingest" books.volumes;
     assert lib.all (ip: builtins.elem ip (common.httpsSourceIPs manifest "books")) [kobo.ip kobo.ip6];
     assert lib.hasInfix (common.denyOtherHTTPSClients manifest "books") site;
-    assert shelfmark.ports == ["127.0.0.1:8084:8084"];
+    assert shelfmark.ports == [] && builtins.elem "--network=host" shelfmark.extraOptions;
+    assert shelfmark.environment.FLASK_HOST == "127.0.0.1" && shelfmark.environment.FLASK_PORT == "8084";
+    assert shelfmark.environment.PROWLARR_TORRENT_CLIENT == "transmission" && cfg.services.transmission.enable;
+    assert builtins.elem "/srv/media/downloads/torrents:/srv/media/downloads/torrents:ro" shelfmark.volumes;
     assert builtins.elem "/srv/books/library:/calibre-library:ro" shelfmark.volumes;
     assert builtins.elem "/srv/books/ingest:/books" shelfmark.volumes;
     assert shelfmark.environment.URL_BASE == "/shelfmark" && lib.hasInfix "handle /shelfmark/*" site;

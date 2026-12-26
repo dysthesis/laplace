@@ -38,6 +38,7 @@ in {
     ...
   }: let
     inherit (cluster.endpoints.books) app shelfmark audio https;
+    torrents = config.services.transmission.settings;
     owners = lib.filter (node: builtins.elem "owner-device" node.tags) (lib.attrValues cluster.nodes);
     ownerIPs = lib.concatMap (node: [node.ip node.ip6]) owners;
     prepare = name: dir: {
@@ -81,16 +82,26 @@ in {
       };
       virtualisation.oci-containers.containers.shelfmark = {
         image = "ghcr.io/calibrain/shelfmark:v1.9.1@sha256:6dfa08d02fa72876f3420d39ab482dbe9613a09998d00048dd9ae26b5a297267";
-        ports = ["${common.dial "127.0.0.1" shelfmark}:8084"];
+        # Transmission and the slskd API key only accept loopback clients.
+        extraOptions = ["--network=host"];
         environmentFiles = ["/run/shelfmark/identity.env"];
         volumes = [
           "${shelfmarkState}:/config"
           "${root}/library:/calibre-library:ro"
           "${root}/ingest:/books"
           "${root}/audio:/audiobooks"
+          "${torrents.download-dir}:${torrents.download-dir}:ro"
         ];
         environment = {
+          FLASK_HOST = shelfmark.listenAddress;
+          FLASK_PORT = toString shelfmark.port;
           URL_BASE = "/shelfmark";
+          ABB_ENABLED = "true";
+          ABB_HOSTNAME = "audiobookbay.lu";
+          PROWLARR_TORRENT_CLIENT = "transmission";
+          TRANSMISSION_URL = "http://127.0.0.1:${toString torrents.rpc-port}";
+          TRANSMISSION_CATEGORY_AUDIOBOOK = "audiobooks";
+          HARDLINK_TORRENTS_AUDIOBOOK = "false";
           DESTINATION_AUDIOBOOK = "/audiobooks";
           FILE_ORGANIZATION_AUDIOBOOK = "organize";
           AUDIOBOOK_LIBRARY_URL = "https://${https.domain}/audiobookshelf/";
@@ -114,7 +125,17 @@ in {
         services = {
           audiobookshelf.unitConfig.RequiresMountsFor = [root];
           podman-books = prepare "books" state;
-          podman-shelfmark = prepare "shelfmark" shelfmarkState;
+          podman-shelfmark = lib.mkMerge [
+            (prepare "shelfmark" shelfmarkState)
+            {
+              requires = ["transmission-setup.service"];
+              after = ["transmission-setup.service"];
+              preStart = ''
+                # Incomplete files keep their ACL when moved into the download directory.
+                ${pkgs.acl}/bin/setfacl -m u:books:r-x,d:u:books:r-x ${torrents.download-dir} ${torrents.incomplete-dir}
+              '';
+            }
+          ];
         };
       };
       laplace.services.caddy.enable = true;
