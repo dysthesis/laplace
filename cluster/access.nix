@@ -54,7 +54,7 @@ in {
     # `https = ...`, etc.
     serviceGrants =
       grants (role "owner-device") "music" ["https" "request"]
-      ++ https (role "owner-device") ["suwayomi" "transmission"]
+      ++ https (role "owner-device") ["books" "suwayomi" "transmission"]
       ++ grants {knownNodes = true;} "adguardhome" ["dns" "dns-tcp"]
       ++ lib.concatMap
       (source: https (role source) ["beszel-hub"])
@@ -77,7 +77,7 @@ in {
         ]
         ++ applications)
       ++ grants (service "uptime-kuma") "minecraft" ["game"]
-      ++ https (role "reader") ["karakeep" "miniflux" "suwayomi"]
+      ++ https (role "reader") ["books" "karakeep" "miniflux" "suwayomi"]
       ++ grants (role "reader") "miniflux" ["direct"]
       ++ https (role "phone") ["observability" "uptime-kuma" "ntfy"]
       ++ grants (role "sync") "syncthing-server" ["transfer" "transfer-quic"]

@@ -6,14 +6,30 @@
   cluster,
   nixosConfigurations,
 }: {
+  books = let
+    inherit (cluster) manifest;
+    cfg = nixosConfigurations.apollo.config;
+    inherit (cfg.virtualisation.oci-containers.containers) books;
+    common = import ../../system/services/service-common.nix {inherit lib;};
+    inherit (manifest.nodes) kobo;
+    domain = manifest.endpoints.books.https.domain;
+  in
+    assert books.ports == ["127.0.0.1:8083:8083"];
+    assert builtins.elem "/srv/books" cfg.mnemosyne.dirs;
+    assert builtins.elem "/srv/books/library:/calibre-library" books.volumes;
+    assert builtins.elem "/srv/books/ingest:/cwa-book-ingest" books.volumes;
+    assert lib.all (ip: builtins.elem ip (common.httpsSourceIPs manifest "books")) [kobo.ip kobo.ip6];
+    assert lib.hasInfix (common.denyOtherHTTPSClients manifest "books") cfg.services.caddy.virtualHosts.${domain}.extraConfig;
+      pkgs.writeText "books-contract" "pass";
   suwayomi = let
     cfg = nixosConfigurations.apollo.config;
     inherit (cluster.manifest.endpoints.suwayomi) app https;
     inherit (cluster.manifest) network;
     inherit (cfg.services) suwayomi-server;
-    koboToApollo = lib.filter (c:
-      builtins.elem "kobo" c.sourceNodes && builtins.elem "apollo" c.destinationNodes)
-    network.connections;
+    koboToApollo =
+      lib.filter (c:
+        builtins.elem "kobo" c.sourceNodes && builtins.elem "apollo" c.destinationNodes)
+      network.connections;
     music = cluster.manifest.endpoints.music.https;
     common = import ../../system/services/service-common.nix {inherit lib;};
     sourceIPs = common.httpsSourceIPs cluster.manifest;
@@ -36,13 +52,11 @@
     assert lib.hasInfix (common.denyOtherHTTPSClients cluster.manifest "suwayomi") virtualHosts.${https.domain}.extraConfig;
     assert lib.hasInfix (common.denyOtherHTTPSClients cluster.manifest "music") virtualHosts.${music.domain}.extraConfig;
     assert map (c: {inherit (c) owner ports sources;}) koboToApollo
-    == [
-      {
-        owner = "suwayomi";
-        ports = ["tcp/${toString https.port}"];
-        sources = ["tag:reader"];
-      }
-    ];
+    == map (owner: {
+      inherit owner;
+      ports = ["tcp/443"];
+      sources = ["tag:reader"];
+    }) ["books" "suwayomi"];
     assert lib.any (r: r.name == https.domain && r.value == cluster.manifest.nodes.apollo.ip) network.dnsRecords;
       pkgs.writeText "suwayomi-contract" "pass";
   transmission = let

@@ -1,4 +1,24 @@
-# Apollo music services
+# Apollo media services
+
+## Books
+
+Apply the Headscale policy and DNS records on Bifrost as well as Apollo's
+configuration. Before first start, close desktop Calibre and back up the
+whole library. With podman-books stopped and persistent storage mounted,
+put a **copy** in `/srv/books/library` with `metadata.db` at its root.
+Never merge two libraries or point desktop Calibre at the live copy.
+
+1. Open https://books.dysthesis.com on an owner device. Change the default
+   admin password immediately. In CWA Settings disable automatic conversion
+   before ingestion so PDF textbooks stay intact. Check counts, tags,
+   custom columns and multi-format titles against the original.
+2. Drop only disposable copies in `/srv/books/ingest` as user `books`.
+   CWA deletes processed inputs. Test one EPUB and one PDF and check both
+   formats before importing more.
+3. Create a local download-only user for KOReader. Add
+   `https://books.dysthesis.com/opds` as its OPDS catalogue.
+
+## Music
 
 Use an owner device on the tailnet. Navidrome owns the root of
 `https://music.dysthesis.com`. The `/request` bookmark opens stock Aurral

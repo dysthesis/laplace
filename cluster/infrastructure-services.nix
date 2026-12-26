@@ -7,6 +7,10 @@
         sopsFile = ../system/secrets/apollo.yaml;
       };
     };
+    books = {
+      host = "apollo";
+      settings.domain = "books.dysthesis.com";
+    };
     suwayomi = {
       host = "apollo";
       settings.domain = "manga.dysthesis.com";
