@@ -37,6 +37,14 @@ order. For textbooks check the ISBN and edition, even on an owned match.
 Back up /srv/books/library and both application state directories with
 both containers stopped. Persistence alone is not a backup.
 
+### Audiobooks
+
+Open https://books.dysthesis.com/audiobookshelf/ on an owner device.
+Create the local administrator and a book library at /srv/books/audio.
+Use the same server URL in the phone app with a local listener account.
+Shelfmark organises audiobook downloads separately from Calibre ingestion.
+For a live upgrade, create /nix/persist/var/lib/audiobookshelf first.
+
 ## Music
 
 Use an owner device on the tailnet. Navidrome owns the root of

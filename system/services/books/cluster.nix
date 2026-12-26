@@ -3,7 +3,7 @@
   state = "/var/lib/calibre-web-automated";
   shelfmarkState = "/var/lib/shelfmark";
   root = "/srv/books";
-  dirs = [state shelfmarkState root];
+  dirs = [state shelfmarkState root "/var/lib/audiobookshelf"];
 in {
   settings = {inherit (common) domain;};
   endpoints = {instance, ...}: let
@@ -18,6 +18,7 @@ in {
     inherit (common.webEndpoints instance) https;
     app = local 8083;
     shelfmark = local 8084;
+    audio = local 13378;
   };
   resources = _:
     map (value: {
@@ -26,7 +27,7 @@ in {
     })
     dirs;
   validate = common.validate "books";
-  activation = map (name: ["virtualisation" "oci-containers" "containers" name "autoStart"]) ["books" "shelfmark"];
+  activation = [["services" "audiobookshelf" "enable"]] ++ map (name: ["virtualisation" "oci-containers" "containers" name "autoStart"]) ["books" "shelfmark"];
   project = {
     instance,
     hostName,
@@ -36,7 +37,7 @@ in {
     pkgs,
     ...
   }: let
-    inherit (cluster.endpoints.books) app shelfmark https;
+    inherit (cluster.endpoints.books) app shelfmark audio https;
     owners = lib.filter (node: builtins.elem "owner-device" node.tags) (lib.attrValues cluster.nodes);
     ownerIPs = lib.concatMap (node: [node.ip node.ip6]) owners;
     prepare = name: dir: {
@@ -62,6 +63,11 @@ in {
         group = "books";
       };
       mnemosyne.dirs = dirs;
+      services.audiobookshelf = {
+        enable = true;
+        host = audio.listenAddress;
+        inherit (audio) port;
+      };
       laplace.docker.enable = true;
       virtualisation.oci-containers.containers.books = {
         image = "docker.io/crocodilestick/calibre-web-automated:v4.0.8@sha256:5e00373854247750cc3e4479b492ae09293ff5e06ed10177f226634d97888679";
@@ -81,9 +87,13 @@ in {
           "${shelfmarkState}:/config"
           "${root}/library:/calibre-library:ro"
           "${root}/ingest:/books"
+          "${root}/audio:/audiobooks"
         ];
         environment = {
           URL_BASE = "/shelfmark";
+          DESTINATION_AUDIOBOOK = "/audiobooks";
+          FILE_ORGANIZATION_AUDIOBOOK = "organize";
+          AUDIOBOOK_LIBRARY_URL = "https://${https.domain}/audiobookshelf/";
           ONBOARDING = "false";
           OPENLIBRARY_ENABLED = "true";
           LIBRARY_CHECK_CALIBRE_ENABLED = "true";
@@ -96,8 +106,14 @@ in {
           IRC_NICK = "rill7p4x";
         };
       };
-      systemd.services.podman-books = prepare "books" state;
-      systemd.services.podman-shelfmark = prepare "shelfmark" shelfmarkState;
+      systemd = {
+        tmpfiles.rules = ["d ${root}/audio 2750 books audiobookshelf -"];
+        services = {
+          audiobookshelf.unitConfig.RequiresMountsFor = [root];
+          podman-books = prepare "books" state;
+          podman-shelfmark = prepare "shelfmark" shelfmarkState;
+        };
+      };
       laplace.services.caddy.enable = true;
       services.caddy.virtualHosts.${https.domain} = {
         logFormat = null;
@@ -111,9 +127,16 @@ in {
           route {
             ${common.denyOtherHTTPSClients cluster "books"}
             redir /shelfmark /shelfmark/ 308
+            @notOwner {
+              path /shelfmark/* /audiobookshelf/*
+              not remote_ip ${lib.concatStringsSep " " ownerIPs}
+            }
+            respond @notOwner 403
+            redir /audiobookshelf /audiobookshelf/ 308
+            handle /audiobookshelf/* {
+              reverse_proxy ${common.dial "127.0.0.1" audio}
+            }
             handle /shelfmark/* {
-              @notOwner not remote_ip ${lib.concatStringsSep " " ownerIPs}
-              respond @notOwner 403
               reverse_proxy ${common.dial "127.0.0.1" shelfmark}
             }
             handle {

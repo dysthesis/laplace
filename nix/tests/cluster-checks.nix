@@ -14,7 +14,7 @@
     inherit (manifest.nodes) kobo;
     domain = manifest.endpoints.books.https.domain;
     site = cfg.services.caddy.virtualHosts.${domain}.extraConfig;
-    ownerRule = lib.findFirst (lib.hasInfix "@notOwner not remote_ip") "" (lib.splitString "
+    ownerRule = lib.findFirst (line: lib.hasPrefix "not remote_ip " (lib.trim line)) "" (lib.splitString "
 " site);
   in
     assert books.ports == ["127.0.0.1:8083:8083"];
@@ -27,7 +27,9 @@
     assert builtins.elem "/srv/books/library:/calibre-library:ro" shelfmark.volumes;
     assert builtins.elem "/srv/books/ingest:/books" shelfmark.volumes;
     assert shelfmark.environment.URL_BASE == "/shelfmark" && lib.hasInfix "handle /shelfmark/*" site;
-    assert lib.hasInfix "respond @notOwner 403" site;
+    assert lib.hasInfix "respond @notOwner 403" site && lib.hasInfix "path /shelfmark/* /audiobookshelf/*" site;
+    assert cfg.services.audiobookshelf.host == "127.0.0.1" && lib.hasInfix "reverse_proxy 127.0.0.1:13378" site;
+    assert builtins.elem "/srv/books/audio:/audiobooks" shelfmark.volumes && shelfmark.environment.DESTINATION_AUDIOBOOK == "/audiobooks";
     assert lib.hasInfix manifest.nodes.phone.ip ownerRule && lib.all (ip: !(builtins.elem ip (lib.splitString " " ownerRule))) [kobo.ip kobo.ip6];
       pkgs.writeText "books-contract" "pass";
   suwayomi = let
