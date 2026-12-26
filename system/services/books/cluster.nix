@@ -39,6 +39,9 @@ in {
   }: let
     inherit (cluster.endpoints.books) app shelfmark audio https;
     torrents = config.services.transmission.settings;
+    prowlarr = config.services.prowlarr.settings.server;
+    soulseek = config.services.slskd.settings.directories;
+    slskd = config.services.slskd.settings.web;
     owners = lib.filter (node: builtins.elem "owner-device" node.tags) (lib.attrValues cluster.nodes);
     ownerIPs = lib.concatMap (node: [node.ip node.ip6]) owners;
     prepare = name: dir: {
@@ -84,13 +87,14 @@ in {
         image = "ghcr.io/calibrain/shelfmark:v1.9.1@sha256:6dfa08d02fa72876f3420d39ab482dbe9613a09998d00048dd9ae26b5a297267";
         # Transmission and the slskd API key only accept loopback clients.
         extraOptions = ["--network=host"];
-        environmentFiles = ["/run/shelfmark/identity.env"];
+        environmentFiles = ["/run/shelfmark/identity.env" "/run/shelfmark/sources.env"];
         volumes = [
           "${shelfmarkState}:/config"
           "${root}/library:/calibre-library:ro"
           "${root}/ingest:/books"
           "${root}/audio:/audiobooks"
           "${torrents.download-dir}:${torrents.download-dir}:ro"
+          "${soulseek.downloads}:${soulseek.downloads}:ro"
         ];
         environment = {
           FLASK_HOST = shelfmark.listenAddress;
@@ -98,7 +102,16 @@ in {
           URL_BASE = "/shelfmark";
           ABB_ENABLED = "true";
           ABB_HOSTNAME = "audiobookbay.lu";
+          PROWLARR_ENABLED = "true";
+          PROWLARR_URL = "http://127.0.0.1:${toString prowlarr.port}${prowlarr.urlbase}";
+          PROWLARR_AUTO_EXPAND = "true";
           PROWLARR_TORRENT_CLIENT = "transmission";
+          SLSKD_ENABLED = "true";
+          SLSKD_URL = "http://127.0.0.1:${toString slskd.port}${slskd.url_base}";
+          SLSKD_DOWNLOAD_PATH = soulseek.downloads;
+          # Per-request folders require slskd >= 0.26.
+          SLSKD_ISOLATE_DOWNLOADS = "false";
+          SLSKD_REMOVE_COMPLETED = "false";
           TRANSMISSION_URL = "http://127.0.0.1:${toString torrents.rpc-port}";
           TRANSMISSION_CATEGORY_AUDIOBOOK = "audiobooks";
           HARDLINK_TORRENTS_AUDIOBOOK = "false";
@@ -128,11 +141,21 @@ in {
           podman-shelfmark = lib.mkMerge [
             (prepare "shelfmark" shelfmarkState)
             {
-              requires = ["transmission-setup.service"];
-              after = ["transmission-setup.service"];
+              requires = ["transmission-setup.service" "slskd-prepare.service"];
+              after = ["transmission-setup.service" "slskd-prepare.service" "prowlarr.service"];
               preStart = ''
                 # Incomplete files keep their ACL when moved into the download directory.
-                ${pkgs.acl}/bin/setfacl -m u:books:r-x,d:u:books:r-x ${torrents.download-dir} ${torrents.incomplete-dir}
+                ${pkgs.acl}/bin/setfacl -m u:books:r-x,d:u:books:r-x \
+                  ${torrents.download-dir} ${torrents.incomplete-dir} \
+                  ${soulseek.downloads} ${soulseek.incomplete}
+
+                # Prowlarr generates its key on first start. Never embed it in the store.
+                umask 077
+                key=$(${pkgs.libxml2.bin}/bin/xmllint --xpath 'string(/Config/ApiKey)' ${config.services.prowlarr.dataDir}/config.xml)
+                slskd_key=$(cat ${config.sops.secrets.slskd_api_key.path})
+                test -n "$key"
+                test -n "$slskd_key"
+                printf 'PROWLARR_API_KEY=%s\nSLSKD_API_KEY=%s\n' "$key" "$slskd_key" > /run/shelfmark/sources.env
               '';
             }
           ];

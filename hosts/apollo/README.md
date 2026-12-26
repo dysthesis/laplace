@@ -29,8 +29,13 @@ Open https://books.dysthesis.com/shelfmark/ from an owner device. Kobo
 must get HTTP 403 there. Test the Calibre library check in Settings against
 an existing book. Shelfmark reads the library but writes only to ingest.
 
-Use Open Library for discovery and IRC for releases. For LibGen, add a
-working mirror in Settings. Pick EPUB first across sources, then PDF only
+Use Open Library, DNB, Moly or Databáze knih for discovery. Search IRC,
+Soulseek or Prowlarr for releases and AudiobookBay for audio. Prowlarr
+and AudiobookBay use Transmission. Shelfmark reads both download trees
+without clearing transfers. Restart podman-shelfmark after rotating either
+API key. For LibGen, add a working mirror in Settings.
+
+Pick EPUB first across sources, then PDF only
 if no suitable EPUB exists. The format list filters results, not their
 order. For textbooks check the ISBN and edition, even on an owned match.
 

@@ -27,6 +27,10 @@
     assert shelfmark.environment.FLASK_HOST == "127.0.0.1" && shelfmark.environment.FLASK_PORT == "8084";
     assert shelfmark.environment.PROWLARR_TORRENT_CLIENT == "transmission" && cfg.services.transmission.enable;
     assert builtins.elem "/srv/media/downloads/torrents:/srv/media/downloads/torrents:ro" shelfmark.volumes;
+    assert builtins.elem "/srv/media/downloads/soulseek:/srv/media/downloads/soulseek:ro" shelfmark.volumes;
+    assert shelfmark.environment.PROWLARR_URL == "http://127.0.0.1:9696/prowlarr";
+    assert shelfmark.environment.SLSKD_URL == "http://127.0.0.1:5030/slskd";
+    assert !(shelfmark.environment ? PROWLARR_API_KEY || shelfmark.environment ? SLSKD_API_KEY);
     assert builtins.elem "/srv/books/library:/calibre-library:ro" shelfmark.volumes;
     assert builtins.elem "/srv/books/ingest:/books" shelfmark.volumes;
     assert shelfmark.environment.URL_BASE == "/shelfmark" && lib.hasInfix "handle /shelfmark/*" site;
