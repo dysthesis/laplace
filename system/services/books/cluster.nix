@@ -96,6 +96,9 @@ in {
           AUDIOBOOK_LIBRARY_URL = "https://${https.domain}/audiobookshelf/";
           ONBOARDING = "false";
           OPENLIBRARY_ENABLED = "true";
+          DNB_ENABLED = "true";
+          MOLY_ENABLED = "true";
+          DATABAZEKNIH_ENABLED = "true";
           LIBRARY_CHECK_CALIBRE_ENABLED = "true";
           SUPPORTED_FORMATS = "epub,pdf";
           DIRECT_DOWNLOAD_ENABLED = "false";
