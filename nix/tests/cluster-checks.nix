@@ -28,6 +28,7 @@
     assert shelfmark.environment.PROWLARR_TORRENT_CLIENT == "transmission" && cfg.services.transmission.enable;
     assert builtins.elem "/srv/media/downloads/torrents:/srv/media/downloads/torrents:ro" shelfmark.volumes;
     assert builtins.elem "/srv/media/downloads/soulseek:/srv/media/downloads/soulseek:ro" shelfmark.volumes;
+    assert cfg.services.flaresolverr.enable && shelfmark.environment.EXT_BYPASSER_URL == "http://127.0.0.1:8191";
     assert shelfmark.environment.PROWLARR_URL == "http://127.0.0.1:9696/prowlarr";
     assert shelfmark.environment.SLSKD_URL == "http://127.0.0.1:5030/slskd";
     assert !(shelfmark.environment ? PROWLARR_API_KEY || shelfmark.environment ? SLSKD_API_KEY);

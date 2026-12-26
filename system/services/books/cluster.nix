@@ -125,7 +125,10 @@ in {
           DATABAZEKNIH_ENABLED = "true";
           LIBRARY_CHECK_CALIBRE_ENABLED = "true";
           SUPPORTED_FORMATS = "epub,pdf";
-          DIRECT_DOWNLOAD_ENABLED = "false";
+          DIRECT_DOWNLOAD_ENABLED = "true";
+          OCEANOFPDF_MIRROR_URLS = "https://oceanofpdf.com";
+          USING_EXTERNAL_BYPASSER = "true";
+          EXT_BYPASSER_URL = "http://127.0.0.1:${toString config.services.flaresolverr.port}";
           LIBGEN_SEARCH_ENABLED = "true";
           IRC_SERVER = "irc.irchighway.net";
           IRC_CHANNEL = "ebooks";
