@@ -9,9 +9,9 @@
     profiles = ["proxmox"];
     proxmox = {
       cores = 4;
-      memory = 4096; # MiB, for Lidarr imports and Navidrome transcoding
-      balloon = 2048; # MiB. Prevent swapping with six idle daemons.
-      diskSize = "128G";
+      memory = 6144;
+      balloon = 4096; # MiB. Concurrent media service starts exhaust 2 GiB.
+      diskSize = "256G";
     };
 
     security = {
@@ -20,6 +20,10 @@
       fail2ban.enable = true;
     };
   };
+
+  # Restore UID and GID maps before activation assigns service accounts.
+  mnemosyne.dirs = ["/var/lib/nixos"];
+  fileSystems."/var/lib/nixos".neededForBoot = true;
 
   environment.systemPackages = with pkgs; [
     vim

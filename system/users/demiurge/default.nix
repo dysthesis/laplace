@@ -84,10 +84,9 @@ in {
           # clankers
           unstable.nodejs
           (defaultPkg "pi")
-          unstable.claude-code
           unstable.rtk
-
           (defaultPkg "qmd")
+
           (defaultPkg "jormungandr")
         ];
 

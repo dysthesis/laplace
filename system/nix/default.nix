@@ -31,7 +31,6 @@ in {
           builtins.elem (lib.removeSuffix "-wrapped" (lib.getName pkg)) [
             "rtk"
             "obsidian"
-            "claude-code"
             "spotify"
             "graalvm-oracle"
             "minecraft-server"
