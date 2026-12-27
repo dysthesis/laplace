@@ -1271,11 +1271,11 @@
         "treefmt-nix": "treefmt-nix_6"
       },
       "locked": {
-        "lastModified": 1798196674,
-        "narHash": "sha256-Z59o9f+n2Ubps0eGKCiY/k+MQM3tdE1DW02rFBuUSsE=",
+        "lastModified": 1798334088,
+        "narHash": "sha256-b1sNuWM8hHRhrhwbSspiNZwglVa4hpXOjjEWMiBOCvM=",
         "owner": "dysthesis",
         "repo": "poincare",
-        "rev": "7877554d7a9edf007708d40b5e7ee33426dc4cbc",
+        "rev": "d76bff0e5766f611ca2d3ebba09b3ffbb0803a49",
         "type": "github"
       },
       "original": {
